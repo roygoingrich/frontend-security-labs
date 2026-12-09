@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="zh">
+<head><meta charset="utf-8"><title>2-2 同源请求</title><link rel="stylesheet" href="/common.css"></head>
+<body class="site"><main>
+<p><a href="/">返回目录</a></p>
+<h1>练习 2-2：同源请求（对照组）</h1>
+<p>这个页面在 <code>http://localhost:8000</code>，接口 <code>/api/secret</code> 也在 <code>http://localhost:8000</code>，所以是<b>同源</b>，可以随便读。</p>
+<div class="row"><button id="go">读取 /api/secret</button></div>
+<pre id="out">（结果显示在这里）</pre>
+<p>接下来去攻击者网站试试同样的事：<a href="http://127.0.0.1:9000/02-sop/attacker.html">练习 2-3</a></p>
+<script>
+  document.getElementById('go').onclick = async () => {
+    const r = await fetch('/api/secret');
+    document.getElementById('out').textContent = JSON.stringify(await r.json(), null, 2);
+  };
+</script>
+</main></body></html>

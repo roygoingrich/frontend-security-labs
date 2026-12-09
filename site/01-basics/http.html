@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh">
+<head><meta charset="utf-8"><title>1-2 HTTP 练习</title><link rel="stylesheet" href="/common.css"></head>
+<body class="site"><main>
+<p><a href="/">返回目录</a></p>
+<h1>练习 1-2：浏览器是怎么和服务器说话的</h1>
+
+<div class="task">
+  <h3>步骤</h3>
+  <ol>
+    <li>打开开发者工具，切到 <b>Network</b>（网络）面板。</li>
+    <li>在 A 表单里随便填点东西，点“GET 提交”。看地址栏：参数跑到网址里了。</li>
+    <li>后退，在 B 表单里填点东西，点“POST 提交”。地址栏没有参数，数据在请求体（Payload）里。</li>
+    <li>回到本页，点 C 区的按钮，用 fetch 发请求。页面没有跳转，结果直接显示在下面。</li>
+    <li>在 Network 面板里点开任意一个请求，看 Headers：找到 <code>Cookie</code>、<code>Origin</code>、<code>Referer</code> 这几个请求头，后面几章都会用到它们。</li>
+  </ol>
+</div>
+
+<h2>A. 表单 GET</h2>
+<form action="/api/echo" method="GET">
+  <div class="row"><input name="keyword" placeholder="关键词"> <button>GET 提交</button></div>
+</form>
+
+<h2>B. 表单 POST</h2>
+<form action="/api/echo" method="POST">
+  <div class="row"><input name="username" placeholder="用户名"> <input name="note" placeholder="备注"> <button>POST 提交</button></div>
+</form>
+
+<h2>C. JavaScript fetch</h2>
+<div class="row"><button id="go">fetch('/api/echo?from=fetch')</button><button id="post" class="ghost">fetch POST JSON</button></div>
+<pre id="result">（结果显示在这里）</pre>
+
+<script>
+  const result = document.getElementById('result');
+
+  document.getElementById('go').addEventListener('click', async () => {
+    // fetch 发出请求，await 等待响应回来
+    const response = await fetch('/api/echo?from=fetch');
+    const data = await response.json();      // 把响应体解析成 JS 对象
+    result.textContent = JSON.stringify(data, null, 2);
+  });
+
+  document.getElementById('post').addEventListener('click', async () => {
+    const response = await fetch('/api/echo', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ hello: 'world' }),
+    });
+    result.textContent = JSON.stringify(await response.json(), null, 2);
+  });
+</script>
+</main></body></html>

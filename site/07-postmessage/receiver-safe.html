@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh">
+<head><meta charset="utf-8"><title>通知组件（修复版）</title><link rel="stylesheet" href="/common.css"></head>
+<body class="site"><main>
+<h1>通知组件（修复版）</h1>
+<div id="notice" class="box">暂无通知</div>
+<p class="muted">收到的消息记录：</p>
+<pre id="log"></pre>
+<script>
+  function log(event) {
+    document.getElementById('log').textContent +=
+      '来自 ' + event.origin + '：' + JSON.stringify(event.data) + '\n';
+  }
+
+  // 白名单：只信任这些源发来的消息
+  const TRUSTED = ['http://localhost:8000'];
+
+  window.addEventListener('message', (event) => {
+    log(event);
+    // 修复 1：先检查是谁发来的，不在白名单里就直接丢弃
+    if (!TRUSTED.includes(event.origin)) return;
+    // 修复 2：检查数据格式
+    if (!event.data || typeof event.data !== 'object' || event.data.type !== 'notice' || typeof event.data.text !== 'string') return;
+    // 修复 3：用 textContent 显示
+    document.getElementById('notice').textContent = event.data.text;
+  });
+</script>
+</main></body></html>

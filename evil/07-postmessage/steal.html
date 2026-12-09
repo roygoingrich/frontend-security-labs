@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh">
+<head><meta charset="utf-8"><title>偷 token</title><link rel="stylesheet" href="/common.css"></head>
+<body class="evil"><main>
+<h1>练习 7-4：攻击者自己打开登录弹窗</h1>
+<div class="task">
+  <h3>步骤</h3>
+  <ol>
+    <li>点“打开有漏洞版弹窗”。弹窗是正规网站的页面，它把 token 发给了 <code>window.opener</code>，而 opener 就是这个攻击者页面。</li>
+    <li>点“打开修复版弹窗”。这次攻击者什么也收不到。看弹窗的 Console（弹窗关闭前右键检查）：浏览器提示目标源不匹配。</li>
+  </ol>
+</div>
+<div class="row">
+  <button id="v">打开有漏洞版弹窗</button>
+  <button id="s">打开修复版弹窗</button>
+</div>
+<h2>攻击者收到的消息</h2>
+<pre id="got">（还没有）</pre>
+<p><a href="http://localhost:8000/">回到练习目录</a></p>
+<script>
+  document.getElementById('v').onclick = () => window.open('http://localhost:8000/07-postmessage/login-popup-vuln.html', 'login', 'width=420,height=320');
+  document.getElementById('s').onclick = () => window.open('http://localhost:8000/07-postmessage/login-popup-safe.html', 'login', 'width=420,height=320');
+  window.addEventListener('message', (e) => {
+    // 攻击者照单全收
+    const pre = document.getElementById('got');
+    if (pre.textContent.startsWith('（')) pre.textContent = '';
+    pre.textContent += '来自 ' + e.origin + '：' + JSON.stringify(e.data) + '\n';
+  });
+</script>
+</main></body></html>

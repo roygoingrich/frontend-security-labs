@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh">
+<head><meta charset="utf-8"><title>sandbox 实验台</title><link rel="stylesheet" href="/common.css">
+<style>
+  #escaped { background: #fee2e2; border: 2px solid #b91c1c; padding: 10px; border-radius: 8px; }
+  .flags label { display: inline-flex; gap: 4px; align-items: center; margin-right: 14px; }
+</style>
+</head>
+<body class="site"><main>
+<p><a href="/">返回目录</a></p>
+<p id="escaped" class="hidden">顶层页面被 iframe 跳转了！这就是 allow-top-navigation 的效果：嵌入的内容可以把用户带到任意网址（比如钓鱼页）。<a href="sandbox.html">重新开始</a></p>
+<h1>练习 6-2：iframe sandbox 实验台</h1>
+<p id="secret">父页面上的秘密：parent-secret-xyz</p>
+
+<div class="task">
+  <h3>步骤</h3>
+  <ol>
+    <li>默认勾选的是“什么都不允许”。看 iframe 里显示了什么：连脚本都没法运行。</li>
+    <li>只勾 <code>allow-scripts</code>。脚本能跑了，但 origin 变成了 <code>null</code>，读不了 Cookie、localStorage 和父页面。试试 alert 和弹窗按钮。</li>
+    <li>逐个勾选 allow-modals、allow-popups、allow-forms、allow-top-navigation，再点 iframe 里对应的按钮。</li>
+    <li><b>危险组合</b>：来源选“同源”，同时勾 <code>allow-scripts</code> 和 <code>allow-same-origin</code>，点 iframe 里的“逃逸”按钮。它能直接改父页面，甚至删掉自己的 sandbox 属性。</li>
+    <li>来源改成“跨源”，保持同样两个勾，再点“逃逸”。这次为什么失败了？</li>
+  </ol>
+</div>
+
+<div class="flags row" id="flags"></div>
+<div class="row">
+  来源：
+  <label><input type="radio" name="src" value="/06-iframe/widget.html" checked> 同源 localhost:8000</label>
+  <label><input type="radio" name="src" value="http://127.0.0.1:9000/06-iframe/widget.html"> 跨源 127.0.0.1:9000</label>
+  <label><input type="checkbox" id="nosandbox"> 不加 sandbox 属性</label>
+</div>
+<pre id="code"></pre>
+<div id="frameHolder"></div>
+
+<script>
+  if (location.search.includes('escaped=1')) document.getElementById('escaped').classList.remove('hidden');
+
+  const FLAGS = ['allow-scripts', 'allow-same-origin', 'allow-modals', 'allow-popups', 'allow-forms', 'allow-top-navigation'];
+  const box = document.getElementById('flags');
+  for (const f of FLAGS) {
+    const label = document.createElement('label');
+    const cb = document.createElement('input');
+    cb.type = 'checkbox'; cb.value = f; cb.addEventListener('change', build);
+    label.append(cb, f);
+    box.appendChild(label);
+  }
+  document.querySelectorAll('input[name=src], #nosandbox').forEach(el => el.addEventListener('change', build));
+
+  // 每次改动都重新创建 iframe（sandbox 属性只在 iframe 加载时生效）
+  function build() {
+    const flags = [...box.querySelectorAll('input:checked')].map(c => c.value).join(' ');
+    const src = document.querySelector('input[name=src]:checked').value;
+    const noSandbox = document.getElementById('nosandbox').checked;
+    const iframe = document.createElement('iframe');
+    if (!noSandbox) iframe.setAttribute('sandbox', flags);
+    iframe.src = src;
+    iframe.width = '100%';
+    iframe.height = '420';
+    document.getElementById('code').textContent =
+      '<iframe src="' + src + '"' + (noSandbox ? '' : ' sandbox="' + flags + '"') + '></iframe>';
+    const holder = document.getElementById('frameHolder');
+    holder.textContent = '';
+    holder.appendChild(iframe);
+  }
+  build();
+</script>
+</main></body></html>

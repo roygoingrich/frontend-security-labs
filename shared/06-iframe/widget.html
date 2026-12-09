@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh">
+<head><meta charset="utf-8"><title>第三方小组件</title><link rel="stylesheet" href="/common.css">
+<style> main { padding-top: 4px; } h1 { font-size: 18px; } </style>
+</head>
+<body><main>
+<h1>我是被嵌入的“不可信”小组件</h1>
+<noscript><p class="bad">脚本被禁用了：sandbox 里没有 allow-scripts，我什么都做不了。</p></noscript>
+<p id="submitted" class="hidden ok">表单提交成功（说明有 allow-forms）</p>
+<table id="auto" class="hidden"><tbody></tbody></table>
+<div class="row" id="buttons" hidden>
+  <button id="bAlert">alert()</button>
+  <button id="bPopup">window.open 弹窗</button>
+  <form id="form" action="" method="GET"><input type="hidden" name="submitted" value="1"><button>提交表单</button></form>
+  <button id="bTop">把顶层页面跳走</button>
+  <button id="bEscape">逃逸：改写父页面</button>
+</div>
+<p id="last" class="muted"></p>
+
+<script>
+  // 能跑到这里，说明有 allow-scripts（或没有 sandbox）
+  document.getElementById('buttons').hidden = false;
+  if (location.search.includes('submitted=1')) document.getElementById('submitted').classList.remove('hidden');
+  const PARENT = 'http://localhost:8000/06-iframe/sandbox.html';
+
+  // 自动跑几个“读取”测试
+  const tests = {
+    '我的 origin': () => self.origin,
+    '读 document.cookie': () => JSON.stringify(document.cookie),
+    '读 localStorage': () => { localStorage.setItem('t', '1'); return '可以'; },
+    '读父页面的秘密': () => parent.document.getElementById('secret').textContent,
+  };
+  const tbody = document.querySelector('#auto tbody');
+  document.getElementById('auto').classList.remove('hidden');
+  for (const [name, fn] of Object.entries(tests)) {
+    const tr = tbody.insertRow();
+    tr.insertCell().textContent = name;
+    const td = tr.insertCell();
+    try { td.textContent = fn(); td.className = 'ok'; }
+    catch (e) { td.textContent = '失败：' + e.name; td.className = 'bad'; }
+  }
+
+  const last = document.getElementById('last');
+  function report(fn) {
+    return () => {
+      try { last.textContent = fn(); }
+      catch (e) { last.textContent = '失败：' + e.name + ' ' + e.message; }
+    };
+  }
+  document.getElementById('bAlert').onclick = report(() => {
+    alert('我能弹窗');
+    return '调用了 alert（如果没看到弹窗，说明被 sandbox 拦了，看 Console）';
+  });
+  document.getElementById('bPopup').onclick = report(() => {
+    const w = window.open('about:blank');
+    return w ? '弹窗打开了' : '弹窗被拦截（返回 null）';
+  });
+  document.getElementById('bTop').onclick = report(() => {
+    top.location = PARENT + '?escaped=1';
+    return '尝试跳转顶层页面…（如果页面没变，看 Console）';
+  });
+  document.getElementById('bEscape').onclick = report(() => {
+    const doc = parent.document;
+    doc.getElementById('secret').textContent = '父页面已被 iframe 改写！它还删掉了自己的 sandbox 属性。';
+    doc.getElementById('secret').className = 'bad';
+    doc.querySelector('iframe').removeAttribute('sandbox');
+    return '逃逸成功：我改写了父页面。';
+  });
+</script>
+</main></body></html>

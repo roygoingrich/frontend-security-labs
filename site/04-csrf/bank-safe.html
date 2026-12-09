@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh">
+<head><meta charset="utf-8"><title>小金库银行（安全版）</title><link rel="stylesheet" href="/common.css"></head>
+<body class="site"><main>
+<p><a href="/">返回目录</a> · <a href="bank.html">去有漏洞版银行</a></p>
+<h1>小金库银行（安全版）</h1>
+
+<div class="task">
+  <h3>步骤</h3>
+  <ol>
+    <li>点“登录”。在 Application 面板里看 <code>bank_sid_safe</code>：SameSite 是 Lax。</li>
+    <li>正常转一笔钱，成功。在 Network 面板里看这个 POST 请求的 Payload：多了一个 <code>csrf</code> 字段。</li>
+    <li>打开 <a href="http://127.0.0.1:9000/04-csrf/evil.html">领红包页面</a>，点“攻击安全版银行”。看拒绝原因，以及服务器终端的日志。</li>
+    <li>思考：如果只有 CSRF Token，没有 SameSite，这次攻击会在哪一道防线被拦住？（提示：读 server.js 里 <code>/bank/transfer-safe</code> 的三道检查。）</li>
+  </ol>
+</div>
+
+<div id="loginBox" class="box hidden">
+  <p>你还没有登录。</p>
+  <form method="POST" action="/bank/login-safe"><button>以 alice 身份登录</button></form>
+</div>
+
+<div id="accountBox" class="box hidden">
+  <p>你好，<b id="user"></b>。余额：<b id="balance"></b> 元</p>
+  <form method="POST" action="/bank/transfer-safe">
+    <!-- 防线：隐藏的 CSRF Token。它是服务器为你这次登录随机生成的，攻击者的页面读不到 -->
+    <input type="hidden" name="csrf" id="csrf">
+    <div class="row">
+      收款人 <input name="to" value="bob" size="8">
+      金额 <input name="amount" value="100" size="6">
+      <button>转账</button>
+    </div>
+  </form>
+</div>
+
+<form method="POST" action="/bank/reset"><button class="ghost">把余额重置为 10000</button></form>
+
+<h2>流水记录</h2>
+<table><thead><tr><th>时间</th><th>收款人</th><th>金额</th><th>来源 Origin</th><th>版本</th></tr></thead><tbody id="log"></tbody></table>
+
+<script>
+  async function load() {
+    const me = await (await fetch('/bank/me?mode=safe')).json();
+    document.getElementById('loginBox').classList.toggle('hidden', me.loggedIn);
+    document.getElementById('accountBox').classList.toggle('hidden', !me.loggedIn);
+    document.getElementById('user').textContent = me.user;
+    document.getElementById('balance').textContent = me.balance;
+    document.getElementById('csrf').value = me.csrf || '';
+    const tbody = document.getElementById('log');
+    tbody.textContent = '';
+    for (const r of me.log) {
+      const tr = tbody.insertRow();
+      for (const v of [r.time, r.to, r.amount, r.origin, r.mode]) tr.insertCell().textContent = v;
+    }
+  }
+  load();
+</script>
+</main></body></html>

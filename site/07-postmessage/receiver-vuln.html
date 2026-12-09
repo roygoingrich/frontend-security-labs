@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh">
+<head><meta charset="utf-8"><title>通知组件（有漏洞版）</title><link rel="stylesheet" href="/common.css"></head>
+<body class="site"><main>
+<h1>通知组件（有漏洞版）</h1>
+<div id="notice" class="box">暂无通知</div>
+<p class="muted">收到的消息记录：</p>
+<pre id="log"></pre>
+<script>
+  function log(event) {
+    document.getElementById('log').textContent +=
+      '来自 ' + event.origin + '：' + JSON.stringify(event.data) + '\n';
+  }
+
+  window.addEventListener('message', (event) => {
+    log(event);
+    // ！！！漏洞 1：没有检查 event.origin，任何网站发来的消息都照单全收
+    if (event.data && event.data.type === 'notice') {
+      // ！！！漏洞 2：用 innerHTML 显示消息内容
+      document.getElementById('notice').innerHTML = event.data.text;
+    }
+  });
+</script>
+</main></body></html>

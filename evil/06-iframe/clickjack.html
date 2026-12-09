@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh">
+<head><meta charset="utf-8"><title>小游戏：点中目标赢大奖</title><link rel="stylesheet" href="/common.css">
+<style>
+  #game { position: relative; width: 600px; max-width: 100%; height: 380px; border: 2px dashed #b91c1c; border-radius: 8px; overflow: hidden; background: #fff; }
+  /* 诱饵：攻击者自己画的按钮，位置和设置页里的“删除账号”按钮完全重合 */
+  #bait { position: absolute; top: 283px; left: 60px; width: 220px; height: 54px; font-size: 18px; }
+  #baitTitle { position: absolute; top: 150px; left: 60px; right: 20px; }
+  /* 关键：真实的网站放在 iframe 里，盖在诱饵上面，并且设为透明 */
+  #victim { position: absolute; top: 0; left: 0; width: 600px; height: 380px; border: 0; opacity: 0.0001; z-index: 2; }
+  /* 用 0.0001 而不是 0：部分 Chrome 版本不会把点击派发给完全透明（opacity: 0）的跨站 iframe，攻击者就用一个肉眼看不出的极小值 */
+</style>
+</head>
+<body class="evil"><main>
+<h1>练习 6-1：点击劫持</h1>
+<div class="task">
+  <h3>步骤</h3>
+  <ol>
+    <li>先在下面的“游戏”里点一下“点我领奖”按钮。</li>
+    <li>把“透明度”滑块拉到 0.5，看清真相：你点到的其实是 iframe 里的“删除我的账号”。</li>
+    <li>把目标切换成“防护版”，iframe 变成了空白或报错页：浏览器拒绝把它嵌进来。在 Console 里能看到原因。</li>
+  </ol>
+</div>
+<div class="row">
+  透明度 <input type="range" id="op" min="0" max="1" step="0.1" value="0"> <span id="opv">0</span>
+  目标
+  <select id="target">
+    <option value="http://localhost:8000/06-iframe/settings.html">有漏洞版 settings.html</option>
+    <option value="http://localhost:8000/06-iframe/settings-safe.html">防护版 settings-safe.html</option>
+  </select>
+</div>
+<div id="game">
+  <h2 id="baitTitle">手速挑战：点中按钮即可领取 iPhone！</h2>
+  <button id="bait">点我领奖</button>
+  <iframe id="victim" src="http://localhost:8000/06-iframe/settings.html"></iframe>
+</div>
+<p><a href="http://localhost:8000/">回到练习目录</a></p>
+<script>
+  const victim = document.getElementById('victim');
+  document.getElementById('op').addEventListener('input', (e) => {
+    victim.style.opacity = Math.max(0.0001, e.target.value);
+    document.getElementById('opv').textContent = e.target.value;
+  });
+  document.getElementById('target').addEventListener('change', (e) => { victim.src = e.target.value; });
+</script>
+</main></body></html>

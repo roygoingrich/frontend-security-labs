@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh">
+<head><meta charset="utf-8"><title>留言板（有漏洞）</title><link rel="stylesheet" href="/common.css"></head>
+<body class="site"><main>
+<p><a href="/03-xss/">返回第 3 章</a></p>
+<h1>留言板（有漏洞版）</h1>
+<form id="form">
+  <div class="row"><input id="name" placeholder="名字" size="12"></div>
+  <textarea id="text" rows="3" placeholder="留言内容"></textarea>
+  <div class="row"><button>发布</button><button type="button" id="reset" class="ghost">恢复初始留言</button></div>
+</form>
+<div id="list"></div>
+
+<script>
+  // 模拟一个登录凭证。真实网站里，这可能是你的会话 Cookie。
+  document.cookie = 'demo_token=abc123-this-is-your-session; Path=/';
+
+  async function load() {
+    const messages = await (await fetch('/api/messages')).json();
+    let html = '';
+    for (const m of messages) {
+      // ！！！漏洞在这里：把用户输入直接拼进 HTML 字符串
+      html += '<div class="msg"><b>' + m.name + '</b>' + m.text + '</div>';
+    }
+    // ！！！然后用 innerHTML 交给浏览器解析，里面的 onerror 之类就会执行
+    document.getElementById('list').innerHTML = html;
+  }
+
+  document.getElementById('form').addEventListener('submit', async (e) => {
+    e.preventDefault(); // 阻止表单默认的页面跳转，改用 fetch 提交
+    await fetch('/api/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: document.getElementById('name').value,
+        text: document.getElementById('text').value,
+      }),
+    });
+    document.getElementById('text').value = '';
+    load();
+  });
+  document.getElementById('reset').onclick = async () => {
+    await fetch('/api/messages/reset', { method: 'POST' });
+    load();
+  };
+  load();
+</script>
+</main></body></html>

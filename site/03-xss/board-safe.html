@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh">
+<head><meta charset="utf-8"><title>留言板（修复版）</title><link rel="stylesheet" href="/common.css"></head>
+<body class="site"><main>
+<p><a href="/03-xss/">返回第 3 章</a></p>
+<h1>留言板（修复版）</h1>
+<form id="form">
+  <div class="row"><input id="name" placeholder="名字" size="12"></div>
+  <textarea id="text" rows="3" placeholder="留言内容"></textarea>
+  <div class="row"><button>发布</button><button type="button" id="reset" class="ghost">恢复初始留言</button></div>
+</form>
+<div id="list"></div>
+
+<script>
+  document.cookie = 'demo_token=abc123-this-is-your-session; Path=/';
+
+  async function load() {
+    const messages = await (await fetch('/api/messages')).json();
+    const list = document.getElementById('list');
+    list.textContent = ''; // 清空
+    for (const m of messages) {
+      // 修复：用 createElement 搭结构，用 textContent 填用户数据。
+      // textContent 永远把内容当纯文本，< > 不会被当成标签。
+      const div = document.createElement('div');
+      div.className = 'msg';
+      const b = document.createElement('b');
+      b.textContent = m.name;
+      const span = document.createElement('span');
+      span.textContent = m.text;
+      div.append(b, span);
+      list.appendChild(div);
+    }
+  }
+
+  document.getElementById('form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    await fetch('/api/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: document.getElementById('name').value,
+        text: document.getElementById('text').value,
+      }),
+    });
+    document.getElementById('text').value = '';
+    load();
+  });
+  document.getElementById('reset').onclick = async () => {
+    await fetch('/api/messages/reset', { method: 'POST' });
+    load();
+  };
+  load();
+</script>
+</main></body></html>

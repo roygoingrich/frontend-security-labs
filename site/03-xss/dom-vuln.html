@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh">
+<head><meta charset="utf-8"><title>DOM 型 XSS（有漏洞）</title><link rel="stylesheet" href="/common.css"></head>
+<body class="site"><main>
+<p><a href="/03-xss/">返回第 3 章</a></p>
+<h1>DOM 型 XSS（有漏洞版）</h1>
+<div id="welcome" class="box"></div>
+<div class="row"><button id="go">登录后跳转</button><span class="muted">跳转目标来自网址里的 ?next= 参数</span></div>
+
+<script>
+  function render() {
+    // 从网址 # 后面取名字
+    const name = decodeURIComponent(location.hash.slice(1)) || '访客';
+    // ！！！漏洞 1：把网址里的内容直接放进 innerHTML
+    document.getElementById('welcome').innerHTML = '欢迎，' + name;
+  }
+  render();
+  window.addEventListener('hashchange', render);
+
+  document.getElementById('go').onclick = () => {
+    const next = new URLSearchParams(location.search).get('next') || '/';
+    // ！！！漏洞 2：不检查就跳转。next 如果是 javascript:代码，就会执行代码
+    location.href = next;
+  };
+</script>
+</main></body></html>

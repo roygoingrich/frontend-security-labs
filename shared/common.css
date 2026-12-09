@@ -1,0 +1,33 @@
+/* 所有练习页面共用的样式。蓝色条 = 正规网站，红色条 = 攻击者网站 */
+* { box-sizing: border-box; }
+body { margin: 0; font: 16px/1.6 -apple-system, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif; color: #1b1f24; background: #fff; }
+body::before { display: block; padding: 6px 16px; font-size: 14px; color: #fff; font-weight: 600; }
+body.site::before { content: "正规网站  localhost:8000"; background: #1d4ed8; }
+body.evil::before { content: "攻击者网站  127.0.0.1:9000（假装你不小心点进来了）"; background: #b91c1c; }
+body.evil { background: #fff7f7; }
+main { max-width: 860px; margin: 0 auto; padding: 16px 20px 48px; }
+h1 { font-size: 26px; line-height: 1.25; margin: 12px 0; }
+h2 { font-size: 20px; margin: 28px 0 8px; }
+a { color: #1d4ed8; }
+code, pre { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 14px; background: #f1f3f5; border-radius: 4px; }
+code { padding: 1px 4px; }
+pre { padding: 10px 12px; overflow-x: auto; }
+.task { border: 1px solid #d0d7de; background: #f6f8fa; border-radius: 8px; padding: 12px 16px; margin: 12px 0; }
+.task h3 { margin: 0 0 6px; font-size: 16px; }
+.task ol, .task ul { margin: 4px 0; padding-left: 22px; }
+.box { border: 1px dashed #8c959f; border-radius: 8px; padding: 12px; margin: 10px 0; min-height: 44px; background: #fff; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 8px 0; }
+input, textarea, select { font: inherit; padding: 6px 8px; border: 1px solid #8c959f; border-radius: 6px; }
+textarea { width: 100%; }
+button { font: inherit; padding: 6px 14px; border-radius: 6px; border: 1px solid #1d4ed8; background: #1d4ed8; color: #fff; cursor: pointer; }
+button.ghost { background: #fff; color: #1d4ed8; }
+body.evil button { background: #b91c1c; border-color: #b91c1c; }
+.ok { color: #047857; font-weight: 600; }
+.bad { color: #b91c1c; font-weight: 600; }
+.muted { color: #57606a; }
+.msg { border-bottom: 1px solid #eaeef2; padding: 8px 0; }
+.msg b { margin-right: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { border-bottom: 1px solid #eaeef2; padding: 6px 8px; text-align: left; }
+.hidden { display: none; }
+iframe { border: 1px solid #8c959f; border-radius: 6px; background: #fff; }

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh">
+<head><meta charset="utf-8"><title>留言板（加了 CSP）</title><link rel="stylesheet" href="/common.css">
+<!-- 页面里不能写内联脚本了，所有 JS 都放在外部文件 board.js 里 -->
+<script src="/05-csp/board.js" defer></script>
+</head>
+<body class="site"><main>
+<p><a href="/">返回目录</a></p>
+<h1>练习 5-1：留言板，渲染代码仍有漏洞，但加了 CSP</h1>
+<div class="task">
+  <h3>步骤</h3>
+  <ol>
+    <li>在 Network 面板里点开这个页面的请求（board-csp.html），找到响应头 <code>Content-Security-Policy</code>，逐条读一读。</li>
+    <li>board.js 里的渲染代码和有漏洞版一模一样，还是用 innerHTML。留言内容填 <code>&lt;img src=x onerror="alert('XSS')"&gt;</code>。</li>
+    <li>没有弹窗！打开 Console，看红色的 CSP 报错：它说拒绝执行内联事件处理器，因为违反了 <code>script-src 'self'</code>。</li>
+    <li>回到 <a href="/03-xss/board-vuln.html">第 3 章的有漏洞留言板</a>，同一条留言在那里会弹窗（因为那个页面没有 CSP）。</li>
+    <li>注意：恶意的 <code>&lt;img&gt;</code> 标签还是被插进了页面（在 Elements 里能看到），CSP 只是阻止了它的脚本执行。CSP 是“第二道防线”，根本修复仍然是第 3 章的 textContent。</li>
+  </ol>
+</div>
+<form id="form">
+  <div class="row"><input id="name" placeholder="名字" size="12"></div>
+  <textarea id="text" rows="3" placeholder="留言内容"></textarea>
+  <div class="row"><button>发布</button><button type="button" id="reset" class="ghost">恢复初始留言</button></div>
+</form>
+<div id="list"></div>
+</main></body></html>

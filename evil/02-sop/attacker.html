@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh">
+<head><meta charset="utf-8"><title>2-3 跨源读取</title><link rel="stylesheet" href="/common.css"></head>
+<body class="evil"><main>
+<p><a href="http://localhost:8000/">返回目录</a></p>
+<h1>练习 2-3：攻击者想读正规网站的数据</h1>
+<p>这个页面的源是 <code>http://127.0.0.1:9000</code>，和 <code>http://localhost:8000</code> 不同源。逐个点下面的按钮，同时看 Console 面板和运行 <code>node server.js</code> 的终端窗口。</p>
+
+<h2>实验 A：fetch 跨源接口</h2>
+<div class="row"><button id="a">fetch http://localhost:8000/api/secret</button></div>
+<pre id="outA">（结果）</pre>
+<p class="muted">观察：页面拿不到数据，Console 里有 CORS 报错。但终端里打印了“/api/secret 被请求了”：<b>请求其实发出去了，服务器也处理了，只是浏览器不让这个页面读响应。</b>记住这一点，第 4 章 CSRF 正是利用“请求能发出去”。</p>
+
+<h2>实验 B：服务器主动开放 CORS</h2>
+<div class="row"><button id="b">fetch http://localhost:8000/api/secret-cors</button></div>
+<pre id="outB">（结果）</pre>
+<p class="muted">这次能读到，因为响应里带了 <code>Access-Control-Allow-Origin: http://127.0.0.1:9000</code>。在 Network 面板里找到这个响应头。</p>
+
+<h2>实验 C：嵌入别人的页面，再读它的内容</h2>
+<iframe id="frame" src="http://localhost:8000/02-sop/same-origin.html" width="100%" height="160"></iframe>
+<div class="row"><button id="c">读取 iframe 里的 document.title</button></div>
+<pre id="outC">（结果）</pre>
+<p class="muted">嵌入是允许的（你能看到它），但跨源读取它的 DOM 会被拦下。</p>
+
+<h2>实验 D：跨源加载图片</h2>
+<p><img src="http://localhost:8000/logo.svg" alt="logo"> ← 这张图来自 localhost:8000，正常显示。<code>&lt;img&gt;</code>、<code>&lt;script&gt;</code>、<code>&lt;link&gt;</code>、<code>&lt;form&gt;</code> 这类“嵌入和提交”不受同源策略限制。</p>
+
+<script>
+  document.getElementById('a').onclick = async () => {
+    const out = document.getElementById('outA');
+    try {
+      const r = await fetch('http://localhost:8000/api/secret');
+      out.textContent = await r.text();
+    } catch (e) {
+      out.textContent = '失败：' + e + '\n（打开 Console 看完整的 CORS 报错）';
+    }
+  };
+  document.getElementById('b').onclick = async () => {
+    const out = document.getElementById('outB');
+    try {
+      const r = await fetch('http://localhost:8000/api/secret-cors');
+      out.textContent = await r.text();
+    } catch (e) { out.textContent = '失败：' + e; }
+  };
+  document.getElementById('c').onclick = () => {
+    const out = document.getElementById('outC');
+    try {
+      out.textContent = '读到了：' + document.getElementById('frame').contentWindow.document.title;
+    } catch (e) {
+      out.textContent = '被拦截：' + e.name + ': ' + e.message;
+    }
+  };
+</script>
+</main></body></html>

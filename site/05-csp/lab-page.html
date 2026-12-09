@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh">
+<head><meta charset="utf-8"><title>CSP 测试页</title><link rel="stylesheet" href="/common.css">
+<!-- 本站外部脚本，负责跑大部分测试并记录 CSP 报错 -->
+<script src="/05-csp/lab.js"></script>
+</head>
+<body class="site"><main>
+<p>当前 CSP：<code id="policy">（如果这里没变，说明 lab.js 没能执行，也就是 script-src 不允许 'self'）</code></p>
+<table>
+  <thead><tr><th>测试</th><th>结果</th></tr></thead>
+  <tbody>
+    <tr><td>1. 内联 &lt;script&gt;</td><td id="t1" class="bad">被拦截 / 未执行</td></tr>
+    <tr><td>2. 本站外部脚本 /05-csp/lab.js</td><td id="t2" class="bad">被拦截 / 未执行</td></tr>
+    <tr><td>3. 内联事件 onerror=</td><td id="t3" class="bad">被拦截 / 未执行</td></tr>
+    <tr><td>4. eval()</td><td id="t4" class="bad">被拦截 / 未执行</td></tr>
+    <tr><td>5. 其他站的脚本 127.0.0.1:9000/ext.js</td><td id="t5" class="bad">被拦截 / 未执行</td></tr>
+    <tr><td>6. 其他站的图片 127.0.0.1:9000/logo.svg</td><td id="t6" class="muted">等待…</td></tr>
+    <tr><td>7. fetch 到其他站（connect-src）</td><td id="t7" class="muted">等待…</td></tr>
+  </tbody>
+</table>
+<p><img id="img" src="http://127.0.0.1:9000/logo.svg" alt="（图片）"></p>
+<h3>浏览器报告的 CSP 违规</h3>
+<pre id="violations">（无）</pre>
+
+<script>
+  document.getElementById('t1').textContent = '执行了';
+  document.getElementById('t1').className = 'ok';
+</script>
+<img src="/no-such-image.png" alt="" onerror="document.getElementById('t3').textContent='执行了';document.getElementById('t3').className='ok'">
+<script src="http://127.0.0.1:9000/ext.js"></script>
+</main></body></html>

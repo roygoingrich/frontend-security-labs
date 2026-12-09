@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh">
+<head><meta charset="utf-8"><title>攻击者后台</title><link rel="stylesheet" href="/common.css"></head>
+<body class="evil"><main>
+<h1>攻击者的收集器</h1>
+<p>任何页面只要请求 <code>http://127.0.0.1:9000/collect?d=数据</code>，数据就会出现在下面。第 3 章的 XSS 会用到它。</p>
+<div class="row"><button id="clear">清空</button><span class="muted">每 2 秒自动刷新</span></div>
+<table><thead><tr><th>时间</th><th>收到的数据</th><th>来自页面</th></tr></thead><tbody id="list"></tbody></table>
+<p><a href="http://localhost:8000/">回到练习目录</a></p>
+<script>
+// 注意：连攻击者自己的后台也要用 textContent 显示数据，否则可能被反过来 XSS
+async function load() {
+  const rows = await (await fetch('/api/loot')).json();
+  const tbody = document.getElementById('list');
+  tbody.textContent = '';
+  for (const r of rows) {
+    const tr = document.createElement('tr');
+    for (const v of [r.time, r.data, r.from]) {
+      const td = document.createElement('td');
+      td.textContent = v;
+      tr.appendChild(td);
+    }
+    tbody.appendChild(tr);
+  }
+  if (!rows.length) tbody.innerHTML = '<tr><td colspan="3" class="muted">还没有收到数据</td></tr>';
+}
+document.getElementById('clear').onclick = async () => { await fetch('/api/loot/clear', { method: 'POST' }); load(); };
+load(); setInterval(load, 2000);
+</script>
+</main></body></html>

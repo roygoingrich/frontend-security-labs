@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh">
+<head><meta charset="utf-8"><title>账号设置</title><link rel="stylesheet" href="/common.css">
+<style>
+  /* 把危险按钮放在固定位置，方便攻击者页面对准它 */
+  #stage { position: relative; height: 380px; }
+  #del { position: absolute; top: 220px; left: 40px; width: 220px; height: 54px; background: #b91c1c; border-color: #b91c1c; }
+  #state { position: absolute; top: 290px; left: 40px; }
+</style>
+</head>
+<body class="site"><main>
+<div id="stage">
+  <h1>账号设置</h1>
+  <p>有漏洞版：没有防嵌入的响应头</p>
+  <p class="muted">alice 的账号。下面这个按钮会永久删除账号。</p>
+  <button id="del">删除我的账号</button>
+  <p id="state" class="ok">账号状态：正常</p>
+</div>
+</main>
+<script>
+  document.getElementById('del').addEventListener('click', () => {
+    const s = document.getElementById('state');
+    s.textContent = '账号已被删除！（' + new Date().toLocaleTimeString() + '）';
+    s.className = 'bad';
+  });
+</script>
+</body></html>

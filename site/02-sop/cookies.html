@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh">
+<head><meta charset="utf-8"><title>2-1 Cookie</title><link rel="stylesheet" href="/common.css"></head>
+<body class="site"><main>
+<p><a href="/">返回目录</a></p>
+<h1>练习 2-1：Cookie 是怎么工作的</h1>
+
+<div class="task">
+  <h3>步骤</h3>
+  <ol>
+    <li>点“让服务器设置 Cookie”。在 Network 面板找到这个请求，看响应头里的 <code>Set-Cookie</code>。</li>
+    <li>点“用 JS 读 document.cookie”。你能看到 <code>visible_cookie</code>，但看不到 <code>httponly_cookie</code>，为什么？</li>
+    <li>点“问服务器收到了什么 Cookie”。服务器两个都收到了：浏览器每次请求都会<b>自动</b>带上 Cookie，这一点是第 4 章 CSRF 的根源。</li>
+    <li>打开开发者工具 Application（应用）面板 → Cookies → http://localhost:8000，看每个 Cookie 的 HttpOnly、Secure、SameSite 列。</li>
+    <li>在 Console 里执行 <code>document.cookie = 'mine=123'</code>，再点一次第 3 步的按钮，服务器是不是也收到了？</li>
+  </ol>
+</div>
+
+<div class="row">
+  <button id="set">1. 让服务器设置 Cookie</button>
+  <button id="read" class="ghost">2. 用 JS 读 document.cookie</button>
+  <button id="ask" class="ghost">3. 问服务器收到了什么 Cookie</button>
+</div>
+<pre id="out">（结果显示在这里）</pre>
+
+<script>
+  const out = document.getElementById('out');
+  document.getElementById('set').onclick = async () => {
+    const r = await fetch('/api/set-cookies');
+    out.textContent = JSON.stringify(await r.json(), null, 2);
+  };
+  document.getElementById('read').onclick = () => {
+    out.textContent = 'document.cookie = ' + JSON.stringify(document.cookie);
+  };
+  document.getElementById('ask').onclick = async () => {
+    const r = await fetch('/api/whoami');
+    out.textContent = JSON.stringify(await r.json(), null, 2);
+  };
+</script>
+</main></body></html>

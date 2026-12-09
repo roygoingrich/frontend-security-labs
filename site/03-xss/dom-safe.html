@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh">
+<head><meta charset="utf-8"><title>DOM 型 XSS（修复版）</title><link rel="stylesheet" href="/common.css"></head>
+<body class="site"><main>
+<p><a href="/03-xss/">返回第 3 章</a></p>
+<h1>DOM 型 XSS（修复版）</h1>
+<div id="welcome" class="box"></div>
+<div class="row"><button id="go">登录后跳转</button><span class="muted">试试 <a href="?next=javascript:alert(1)">?next=javascript:alert(1)</a> 和 <a href="?next=/03-xss/">?next=/03-xss/</a></span></div>
+<p id="msg"></p>
+
+<script>
+  function render() {
+    const name = decodeURIComponent(location.hash.slice(1)) || '访客';
+    // 修复 1：用 textContent
+    document.getElementById('welcome').textContent = '欢迎，' + name;
+  }
+  render();
+  window.addEventListener('hashchange', render);
+
+  document.getElementById('go').onclick = () => {
+    const next = new URLSearchParams(location.search).get('next') || '/';
+    // 修复 2：先把它解析成 URL，只允许跳到本站的 http(s) 地址
+    const url = new URL(next, location.origin);
+    if (url.origin === location.origin && (url.protocol === 'http:' || url.protocol === 'https:')) {
+      location.href = url.href;
+    } else {
+      document.getElementById('msg').textContent = '已拦截不安全的跳转目标：' + next;
+      document.getElementById('msg').className = 'bad';
+    }
+  };
+</script>
+</main></body></html>

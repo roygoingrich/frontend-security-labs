@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh">
+<head><meta charset="utf-8"><title>1-1 DOM 练习</title><link rel="stylesheet" href="/common.css"></head>
+<body class="site"><main>
+<p><a href="/">返回目录</a></p>
+<h1>练习 1-1：DOM，以及 innerHTML 和 textContent 的区别</h1>
+
+<div class="task">
+  <h3>步骤</h3>
+  <ol>
+    <li>在下面输入框里输入 <code>你好</code>，分别点两个按钮。结果一样吗？</li>
+    <li>再输入 <code>&lt;b&gt;加粗&lt;/b&gt;</code>，分别点两个按钮。这次有什么不同？</li>
+    <li>再输入 <code>&lt;img src=x onerror="document.body.style.background='pink'"&gt;</code>，分别点两个按钮。页面变粉了吗？是哪个按钮导致的？</li>
+    <li>打开开发者工具的 Elements 面板，找到 <code>id="out"</code> 的那个 div，看看两种方式写进去的东西在 DOM 树里长什么样。</li>
+  </ol>
+  <p class="muted">第 3 步就是 XSS 的雏形：innerHTML 把“文字”当成了“HTML 代码”去解析，里面的事件处理器就被执行了。</p>
+</div>
+
+<div class="row">
+  <input id="inp" size="50" placeholder="在这里输入">
+  <button id="btnText">用 textContent 显示</button>
+  <button id="btnHtml" class="ghost">用 innerHTML 显示</button>
+</div>
+<div id="out" class="box"></div>
+
+<div class="task">
+  <h3>Console 小练习（在开发者工具的 Console 面板里输入）</h3>
+  <ol>
+    <li><code>document.title</code>：读取页面标题</li>
+    <li><code>document.querySelector('h1').textContent = '我改了标题'</code>：修改页面内容</li>
+    <li><code>document.querySelectorAll('button').length</code>：页面上有几个按钮？</li>
+    <li><code>location.href</code>、<code>location.origin</code>：当前页面的地址和“源”</li>
+    <li><code>document.cookie</code>：当前页面能看到的 Cookie（第 2 章细讲）</li>
+  </ol>
+</div>
+
+<script>
+  // 1. 用 id 找到页面上的元素
+  const inp = document.getElementById('inp');
+  const out = document.getElementById('out');
+
+  // 2. 给按钮绑定“点击事件”：点击时执行后面的函数
+  document.getElementById('btnText').addEventListener('click', function () {
+    // textContent：把内容当成纯文本，< > 只是普通字符，安全
+    out.textContent = inp.value;
+  });
+
+  document.getElementById('btnHtml').addEventListener('click', function () {
+    // innerHTML：把内容当成 HTML 解析，标签会生效，事件处理器也会执行，危险！
+    out.innerHTML = inp.value;
+  });
+</script>
+</main></body></html>

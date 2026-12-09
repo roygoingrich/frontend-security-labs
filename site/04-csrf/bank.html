@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh">
+<head><meta charset="utf-8"><title>小金库银行（有漏洞）</title><link rel="stylesheet" href="/common.css"></head>
+<body class="site"><main>
+<p><a href="/">返回目录</a> · <a href="bank-safe.html">去安全版银行</a></p>
+<h1>小金库银行（有漏洞版）</h1>
+
+<div class="task">
+  <h3>步骤</h3>
+  <ol>
+    <li>点“登录”，以 alice 身份登录。在 Application 面板里看 <code>bank_sid</code> 这个 Cookie 的 SameSite 列：是 None。</li>
+    <li>给 bob 正常转一笔钱，看下面的流水记录，“来源 Origin”一列是 <code>http://localhost:8000</code>。</li>
+    <li><b>保持登录</b>，打开攻击者的 <a href="http://127.0.0.1:9000/04-csrf/evil.html">领红包页面</a>，点“领取红包”。</li>
+    <li>回来看余额和流水：多了一笔转给 hacker 的钱，Origin 是 <code>http://127.0.0.1:9000</code>。你没在银行网站上点任何东西。</li>
+  </ol>
+</div>
+
+<div id="loginBox" class="box hidden">
+  <p>你还没有登录。</p>
+  <form method="POST" action="/bank/login"><button>以 alice 身份登录</button></form>
+</div>
+
+<div id="accountBox" class="box hidden">
+  <p>你好，<b id="user"></b>。余额：<b id="balance"></b> 元</p>
+  <form method="POST" action="/bank/transfer">
+    <div class="row">
+      收款人 <input name="to" value="bob" size="8">
+      金额 <input name="amount" value="100" size="6">
+      <button>转账</button>
+    </div>
+  </form>
+</div>
+
+<form method="POST" action="/bank/reset"><button class="ghost">把余额重置为 10000</button></form>
+
+<h2>流水记录</h2>
+<table><thead><tr><th>时间</th><th>收款人</th><th>金额</th><th>来源 Origin</th><th>版本</th></tr></thead><tbody id="log"></tbody></table>
+
+<script>
+  async function load() {
+    const me = await (await fetch('/bank/me')).json();
+    document.getElementById('loginBox').classList.toggle('hidden', me.loggedIn);
+    document.getElementById('accountBox').classList.toggle('hidden', !me.loggedIn);
+    document.getElementById('user').textContent = me.user;
+    document.getElementById('balance').textContent = me.balance;
+    const tbody = document.getElementById('log');
+    tbody.textContent = '';
+    for (const r of me.log) {
+      const tr = tbody.insertRow();
+      for (const v of [r.time, r.to, r.amount, r.origin, r.mode]) tr.insertCell().textContent = v;
+    }
+  }
+  load();
+</script>
+</main></body></html>

@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="zh">
+<head><meta charset="utf-8"><title>登录弹窗示例</title><link rel="stylesheet" href="/common.css"></head>
+<body class="site"><main>
+<p><a href="/">返回目录</a></p>
+<h1>练习 7-3：登录弹窗把 token 传回主页面</h1>
+<p>很多“第三方登录”都是这样：主页面打开一个登录弹窗，登录完成后弹窗用 <code>window.opener.postMessage</code> 把 token 发回来。</p>
+<div class="row">
+  <button id="v">打开登录弹窗（有漏洞版）</button>
+  <button id="s" class="ghost">打开登录弹窗（修复版）</button>
+</div>
+<p>收到的 token：<b id="token">（无）</b></p>
+<p>弹窗本身是正常工作的。问题在于：如果打开弹窗的不是我们，而是攻击者呢？去看 <a href="http://127.0.0.1:9000/07-postmessage/steal.html">练习 7-4</a>。</p>
+<script>
+  document.getElementById('v').onclick = () => window.open('/07-postmessage/login-popup-vuln.html', 'login', 'width=420,height=320');
+  document.getElementById('s').onclick = () => window.open('/07-postmessage/login-popup-safe.html', 'login', 'width=420,height=320');
+  window.addEventListener('message', (e) => {
+    if (e.origin !== 'http://localhost:8000') return;   // 接收方也要检查来源
+    if (e.data && e.data.type === 'token') document.getElementById('token').textContent = e.data.token;
+  });
+</script>
+</main></body></html>

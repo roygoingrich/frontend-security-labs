@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh">
+<head><meta charset="utf-8"><title>前端安全练习</title><link rel="stylesheet" href="/common.css"></head>
+<body class="site"><main>
+<h1>前端安全练习目录</h1>
+<p>服务器已经跑起来了。蓝色条表示“正规网站”（localhost:8000），红色条表示“攻击者网站”（127.0.0.1:9000）。建议用 Chrome 做练习，并一直开着开发者工具（F12 或 Cmd+Option+I）。</p>
+
+<h2>第 1 章 前端基础</h2>
+<ul>
+  <li><a href="/01-basics/dom.html">练习 1-1：DOM 与 innerHTML / textContent</a></li>
+  <li><a href="/01-basics/http.html">练习 1-2：表单、fetch 与 HTTP 请求</a></li>
+</ul>
+
+<h2>第 2 章 同源策略与 Cookie</h2>
+<ul>
+  <li><a href="/02-sop/cookies.html">练习 2-1：Cookie 与 HttpOnly</a></li>
+  <li><a href="/02-sop/same-origin.html">练习 2-2：同源请求（对照组）</a></li>
+  <li><a href="http://127.0.0.1:9000/02-sop/attacker.html">练习 2-3：从攻击者网站跨源读取（被拦截）</a></li>
+</ul>
+
+<h2>第 3 章 XSS</h2>
+<ul><li><a href="/03-xss/">第 3 章练习入口</a>（反射型 / 存储型 / DOM 型）</li></ul>
+
+<h2>第 4 章 CSRF</h2>
+<ul>
+  <li><a href="/04-csrf/bank.html">练习 4-1：有漏洞的银行</a></li>
+  <li><a href="/04-csrf/bank-safe.html">练习 4-2：加了防护的银行</a></li>
+  <li><a href="http://127.0.0.1:9000/04-csrf/evil.html">攻击者的“领红包”页面</a></li>
+</ul>
+
+<h2>第 5 章 CSP</h2>
+<ul>
+  <li><a href="/05-csp/board-csp.html">练习 5-1：给留言板加上 CSP</a></li>
+  <li><a href="/05-csp/nonce.html">练习 5-2：nonce 写法</a></li>
+  <li><a href="/05-csp/playground.html">练习 5-3：CSP 实验场</a></li>
+</ul>
+
+<h2>第 6 章 iframe</h2>
+<ul>
+  <li><a href="/06-iframe/settings.html">账号设置页（被攻击的目标）</a></li>
+  <li><a href="http://127.0.0.1:9000/06-iframe/clickjack.html">练习 6-1：点击劫持</a></li>
+  <li><a href="/06-iframe/sandbox.html">练习 6-2：sandbox 实验台</a></li>
+</ul>
+
+<h2>第 7 章 postMessage</h2>
+<ul>
+  <li><a href="/07-postmessage/home.html">练习 7-1：正常的 postMessage 用法</a></li>
+  <li><a href="http://127.0.0.1:9000/07-postmessage/evil.html">练习 7-2：攻击不校验 origin 的接收方</a></li>
+  <li><a href="/07-postmessage/app.html">练习 7-3：登录弹窗回传 token（正常用法）</a></li>
+  <li><a href="http://127.0.0.1:9000/07-postmessage/steal.html">练习 7-4：targetOrigin 写成 * 导致 token 泄露</a></li>
+</ul>
+
+<h2>攻击者后台</h2>
+<p><a href="http://127.0.0.1:9000/">127.0.0.1:9000 收集器</a>：XSS 偷到的数据会显示在这里。</p>
+</main></body></html>

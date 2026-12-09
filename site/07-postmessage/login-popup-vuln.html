@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="zh">
+<head><meta charset="utf-8"><title>登录（有漏洞版）</title><link rel="stylesheet" href="/common.css"></head>
+<body class="site"><main>
+<h1>登录成功（有漏洞版）</h1>
+<p>正在把 token 发回打开我的页面… 3 秒后自动关闭。</p>
+<script>
+  const token = 'tok_alice_' + Math.random().toString(36).slice(2, 10);
+  if (window.opener) {
+    // ！！！漏洞：targetOrigin 写成 '*'，谁打开了我，token 就发给谁
+    window.opener.postMessage({ type: 'token', token: token }, '*');
+  }
+  setTimeout(() => window.close(), 3000);
+</script>
+</main></body></html>
