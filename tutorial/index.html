@@ -4,114 +4,157 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>前端安全入门教程</title>
-<meta name="claude:search" content="一套中文的 Web 前端安全入门教程，从 HTML、JavaScript、HTTP 和同源策略讲起，再逐章讲解 XSS、CSRF、CSP、iframe 点击劫持与 sandbox、postMessage。每章配有讲解、代码示例、本地动手练习指引和自测题，最后是一张速查表。页面像一张勘测地图：正规网站和攻击者网站是两座岛，攻击路线跨越同源策略边界。">
+<meta name="claude:search" content="一套中文的 Web 前端安全入门教程，从 HTML、JavaScript、HTTP 和同源策略讲起，再逐章讲解 XSS、CSRF、CSP、iframe 点击劫持与 sandbox、postMessage。每章配有讲解、代码示例、本地动手练习指引和自测题，最后是一张速查表。页面像一本护照：首屏是一张带防伪花纹的证件页，用协议、主机、端口三栏解释什么是源，章节号盖成印章。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;900&family=Noto+Sans+SC:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* VOICE everyday learning: a patient field manual, calm text, sharp warnings
-   IDEA a survey map of the browser: two islands (the real site, the attacker) and the sea between them is the same-origin boundary
-   PICTURE the map itself, routes of each attack crossing the boundary and the defence that meets each one on shore
-   COLOUR land #fbfbf2 ground, ink #13242e, sea #bfe3ee panels, contour brown #a8551b for defences, magenta #d6127e for attacks
-   TYPE Overpass 800 headings + system CJK sans for text, JetBrains Mono for code
-   LAYOUT title and intro across the top, map full width beneath, chapter links in one row, then one reading column with wide code */
+/* VOICE everyday learning, patient and exact, like an official handbook
+   IDEA a passport: the origin is your identity papers, the browser is the border officer; security printing (guilloche, MRZ, ink stamps) is the vernacular
+   PICTURE a passport data page as the hero: generative guilloche rosette, the origin split into scheme / host / port fields, an MRZ strip
+   COLOUR security paper #eef3ee, ink #17262f, guilloche teal #2b7a6f, visa violet #5b3e99, stamp red #c42b2b, passport night #0e1d24
+   TYPE Noto Serif SC 900 for headings (official document), Noto Sans SC for text, IBM Plex Mono for code and the MRZ
+   LAYOUT the data page spans the width; inside it title and intro on the left, origin fields on the right; then a stamp row of chapters, then one reading column with wide code */
 :root{color-scheme:light dark;
---bg:light-dark(#fbfbf2,#0d1c24);--ink:light-dark(#13242e,#e6eef0);--soft:light-dark(#4d5f68,#a9bcc3);
---sea:light-dark(#bfe3ee,#123b4a);--sea2:light-dark(#dff1f6,#0f2c38);--brown:light-dark(#a8551b,#e39a5f);
---mag:light-dark(#d6127e,#ff5fae);--rule:light-dark(#d9dccf,#24404c);--land:light-dark(#f1f0dc,#173240);
---code:#13242e;--codeink:#e6eef0}
+--paper:light-dark(#eef3ee,#0e1d24);--ink:light-dark(#17262f,#e4ece8);--soft:light-dark(#4f6168,#9fb4b0);
+--teal:light-dark(#2b7a6f,#5cc2b2);--violet:light-dark(#5b3e99,#b39ef0);--red:light-dark(#c42b2b,#ff7a6e);
+--card:light-dark(#f8fbf6,#132a33);--tint:light-dark(#dfeae3,#18333c);--rule:light-dark(#c8d6cd,#25444d);
+--code:#0e1d24;--codeink:#dce8e3}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:72px;scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.75 "Overpass","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;overflow-x:clip}
-a{color:inherit;text-decoration-color:var(--mag);text-underline-offset:3px}
-.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
-.wrap{max-width:1000px;margin:0 auto}
-header.band{background:var(--sea2);padding-bottom:20px}
-h1{font-weight:800;font-size:clamp(32px,5vw,50px);line-height:1.08;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance;max-width:16em}
-.lede{font-size:18px;max-width:46em;margin:0 0 18px;color:var(--ink)}
-.facts{display:flex;flex-wrap:wrap;gap:8px 28px;margin:0 0 8px;padding:0;list-style:none;color:var(--soft);font-size:15px}
-.facts b{color:var(--ink);font-size:20px;font-weight:800;margin-right:4px}
-.fig{position:relative;height:400px;margin-top:18px;border-radius:10px;overflow:hidden;background:var(--sea)}
-.fig>svg{position:absolute;inset:0;width:100%;height:100%}
-.fig svg text{font:600 14px "Overpass","PingFang SC","Microsoft YaHei",sans-serif;paint-order:stroke;stroke:var(--sea);stroke-width:4px;fill:var(--ink)}
-.legend{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:14px;color:var(--soft);margin-top:10px}
-.legend span::before{content:"";display:inline-block;width:22px;height:0;border-top:3px dashed var(--mag);vertical-align:middle;margin-right:6px}
-.legend span.d::before{border-top:6px solid var(--brown);width:10px}
-nav.toc{background:var(--bg);border-bottom:1px solid var(--rule);z-index:5}
-nav.toc .row{display:flex;gap:4px;overflow-x:auto;max-width:1000px;margin:0 auto;padding:8px max(5vw,16px)}
-nav.toc a{flex:none;text-decoration:none;padding:8px 12px;border-radius:999px;font-weight:600;font-size:15px;min-height:40px;display:inline-flex;align-items:center}
-nav.toc a:hover,nav.toc a:focus-visible{background:var(--sea)}
-nav.toc a.on{background:var(--ink);color:var(--bg)}
+html{scroll-padding-top:76px;scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.8 "Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--violet);text-underline-offset:3px;text-decoration-thickness:1px}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:3px solid var(--violet);outline-offset:2px;border-radius:4px}
+.wrap{max-width:980px;margin:0 auto}
+.band{padding-block:clamp(36px,5vw,72px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+
+header{padding:clamp(16px,3vw,40px) max(4vw,12px) 0}
+.doc{position:relative;max-width:1180px;margin:0 auto;border-radius:18px;overflow:hidden;background:var(--card);box-shadow:0 0 0 1px var(--rule),0 18px 40px -24px rgba(14,29,36,.45)}
+.doc>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.doc-top{position:relative;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:16px clamp(20px,4vw,48px);border-bottom:1px solid var(--rule);font-size:14px;color:var(--soft)}
+.doc-top b{font-family:"Noto Serif SC",serif;font-weight:900;color:var(--ink);font-size:16px;letter-spacing:.08em}
+.doc-body{position:relative;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);padding:clamp(24px,4vw,52px) clamp(20px,4vw,48px) clamp(20px,3vw,36px)}
+h1{font-family:"Noto Serif SC",serif;font-weight:900;font-size:clamp(34px,5.2vw,58px);line-height:1.12;letter-spacing:-.01em;margin:0 0 18px;text-wrap:balance}
+.nb{white-space:nowrap}
+.lede{font-size:18px;margin:0 0 22px;max-width:30em}
+.facts{display:flex;flex-wrap:wrap;gap:10px 28px;margin:0;padding:0;list-style:none;font-size:15px;color:var(--soft)}
+.facts b{font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:22px;color:var(--teal);margin-right:6px}
+.fields{align-self:center;display:grid;gap:14px}
+.fields .eq{font-family:"Noto Serif SC",serif;font-weight:900;font-size:22px;margin:0}
+.field{display:grid;grid-template-columns:4.5em minmax(0,1fr);align-items:baseline;gap:10px;border-bottom:1px dashed var(--rule);padding-bottom:8px}
+.field span{font-size:14px;color:var(--soft)}
+.field code{font:500 clamp(20px,2.4vw,26px)/1.2 "IBM Plex Mono",monospace;background:none;padding:0;color:var(--ink)}
+.stamps{display:flex;gap:14px;flex-wrap:wrap;margin-top:6px}
+.st{display:inline-grid;place-items:center;text-align:center;width:104px;height:104px;border-radius:50%;border:3px double currentColor;font:700 15px/1.3 "Noto Sans SC",sans-serif;transform:rotate(-9deg);opacity:.92}
+.st small{display:block;font:500 12px "Noto Sans SC",sans-serif;opacity:.85}
+.st.ok{color:var(--teal)}.st.no{color:var(--red);transform:rotate(7deg)}
+.mrz{position:relative;margin:0;padding:14px clamp(20px,4vw,48px);background:var(--tint);font:500 clamp(12px,1.5vw,16px)/1.6 "IBM Plex Mono",monospace;letter-spacing:.12em;white-space:pre;overflow:hidden;color:var(--ink)}
+@media(max-width:760px){.doc-body{grid-template-columns:minmax(0,1fr)}.st{width:92px;height:92px;font-size:14px}}
+@media(prefers-reduced-motion:no-preference){.st{animation:thunk .5s cubic-bezier(.2,1.6,.4,1) .3s both}.st.no{animation-delay:.6s}}
+@keyframes thunk{from{transform:scale(1.6) rotate(-20deg);opacity:0}}
+
+nav.toc{background:var(--paper);z-index:5;border-bottom:1px solid var(--rule)}
+nav.toc .row{display:flex;gap:6px;overflow-x:auto;max-width:1180px;margin:0 auto;padding:12px max(4vw,12px)}
+nav.toc a{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 14px 6px 6px;border-radius:999px;color:var(--ink);text-decoration:none;font-weight:500;font-size:15px}
+nav.toc a i{font:normal 600 13px "IBM Plex Mono",monospace;width:30px;height:30px;border-radius:50%;border:2px solid var(--teal);color:var(--teal);display:grid;place-items:center}
+nav.toc a:hover{background:var(--tint)}
+nav.toc a.on{background:var(--ink);color:var(--paper)}
+nav.toc a.on i{border-color:var(--paper);color:var(--paper)}
 @media(min-width:900px){nav.toc{position:sticky;top:0}}
-.ch{border-bottom:1px solid var(--rule)}
-.ch h2{font-weight:800;font-size:clamp(26px,3.4vw,36px);line-height:1.12;letter-spacing:-.02em;margin:0 0 18px;text-wrap:balance}
-.ch h3{font-weight:800;font-size:20px;margin:34px 0 8px}
-.ch h4{font-size:16px;margin:0 0 6px}
-.ch p,.ch li{max-width:46em}
+
+.ch+.ch{border-top:1px solid var(--rule)}
+.chhead{display:flex;align-items:center;gap:clamp(14px,2.5vw,24px);margin:0 0 22px}
+.seal{flex:none;display:grid;place-items:center;width:clamp(64px,8vw,84px);height:clamp(64px,8vw,84px);border-radius:50%;border:3px double var(--teal);color:var(--teal);font:900 clamp(28px,3.6vw,38px)/1 "Noto Serif SC",serif;transform:rotate(-6deg)}
+.ch h2{font-family:"Noto Serif SC",serif;font-weight:900;font-size:clamp(26px,3.5vw,38px);line-height:1.22;margin:0;text-wrap:balance}
+.ch h3{font-family:"Noto Serif SC",serif;font-weight:900;font-size:22px;line-height:1.35;margin:42px 0 10px}
+.ch h4{font-size:16px;font-weight:700;margin:0 0 6px}
+.ch p,.ch li{max-width:40em}
 .ch ul,.ch ol{padding-left:1.4em}
-code{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-size:.86em;background:var(--land);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
-kbd{font-family:inherit;font-size:.85em;border:1px solid var(--rule);border-bottom-width:2px;border-radius:4px;padding:0 5px;background:var(--bg)}
-.code{position:relative;margin:14px 0 18px}
-.code pre{margin:0;background:var(--code);color:var(--codeink);border-radius:8px;padding:16px 18px;overflow-x:auto;font:14px/1.6 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
-.code pre code{background:none;padding:0;font-size:inherit;overflow-wrap:normal;white-space:pre}
-.copy{position:absolute;top:8px;right:8px;font:600 13px "Overpass",sans-serif;background:#2b4552;color:#e6eef0;border:0;border-radius:6px;padding:6px 10px;min-height:32px;cursor:pointer}
-.copy:hover,.copy:focus-visible{background:var(--mag);outline:none}
-.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0}
-.panel{background:var(--land);border-radius:8px;padding:14px 18px}
+.ch li+li{margin-top:4px}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;font-size:.86em;background:var(--tint);padding:1px 6px;border-radius:4px;overflow-wrap:anywhere}
+kbd{font:500 .82em "IBM Plex Mono",monospace;border:1px solid var(--rule);border-bottom-width:3px;border-radius:5px;padding:0 6px;background:var(--card)}
+.code{position:relative;margin:16px 0 22px}
+.code pre{margin:0;background:var(--code);color:var(--codeink);border-radius:10px;padding:18px 20px;overflow-x:auto;font:14px/1.7 "IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;border-left:4px solid var(--teal)}
+.code pre code{background:none;padding:0;font-size:inherit;overflow-wrap:normal;white-space:pre;color:inherit}
+.copy{position:absolute;top:10px;right:10px;font:500 13px "Noto Sans SC",sans-serif;background:#21404a;color:#dce8e3;border:0;border-radius:6px;padding:6px 12px;min-height:34px;cursor:pointer}
+.copy:hover{background:#2b7a6f}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:16px 0}
+.panel{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:16px 20px}
+.panel h4{font-family:"Noto Serif SC",serif;font-weight:900;font-size:17px}
 .panel ul{margin:0;padding-left:1.2em}
-.site-card{border-radius:8px;padding:14px 18px;display:grid;gap:2px;color:#fff}
-.site-card code{background:rgba(255,255,255,.18);color:#fff;justify-self:start}
-.site-card span{font-size:15px}
-.site-card.legit{background:#1d4ed8}.site-card.evil{background:#b91c1c}
-table{border-collapse:collapse;width:100%;margin:12px 0 18px;font-size:15px}
-th{text-align:left;font-weight:800;border-bottom:2px solid var(--ink);padding:8px 10px 6px 0}
-td{border-bottom:1px solid var(--rule);padding:8px 10px 8px 0;vertical-align:top}
-td.y{color:#047857;font-weight:700}td.n{color:var(--mag);font-weight:700}
-:root[data-theme=dark] td.y{color:#5bd6a4}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) td.y{color:#5bd6a4}}
-.lab{background:var(--sea);border-radius:10px;padding:18px 22px;margin:28px 0 18px;border-left:6px solid var(--brown)}
-.lab h4{font-size:18px;font-weight:800;margin:0 0 4px}
-.lab .files{font-size:14px;margin:0 0 8px;color:var(--soft)}
-.lab .files code{background:var(--sea2)}
+.site-card{border-radius:10px;padding:16px 20px;display:grid;gap:4px;color:#fff}
+.site-card b{font-family:"Noto Serif SC",serif;font-weight:900;font-size:18px}
+.site-card code{background:rgba(255,255,255,.16);color:#fff;justify-self:start;font-size:15px}
+.site-card span{font-size:15px;opacity:.92}
+.site-card.legit{background:#2b7a6f}
+.site-card.evil{background:#c42b2b;background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.07) 0 8px,transparent 8px 16px)}
+table{border-collapse:collapse;width:100%;margin:14px 0 22px;font-size:15px}
+th{text-align:left;font-weight:700;color:var(--soft);font-size:14px;border-bottom:2px solid var(--ink);padding:8px 12px 8px 0}
+td{border-bottom:1px solid var(--rule);padding:10px 12px 10px 0;vertical-align:top}
+td.y{color:var(--teal);font-weight:700}td.n{color:var(--red);font-weight:700}
+.lab{position:relative;background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:22px 24px 20px 30px;margin:34px 0 22px;overflow:hidden}
+.lab::before{content:"";position:absolute;inset:0 auto 0 0;width:6px;background:repeating-linear-gradient(180deg,var(--teal) 0 10px,transparent 10px 16px)}
+.lab h4{font-family:"Noto Serif SC",serif;font-weight:900;font-size:20px;margin:0 0 6px;color:var(--teal)}
+.lab .files{font-size:14px;margin:0 0 10px;color:var(--soft)}
+.lab .files code{font-size:13px}
 .lab ol{margin:0}
-.quiz{margin:18px 0 0}
-.quiz h4{font-weight:800;font-size:16px;margin:0 0 6px}
-details{border-top:1px solid var(--rule);padding:10px 0}
+.quiz{margin:22px 0 0}
+.quiz h4{font-family:"Noto Serif SC",serif;font-weight:900;font-size:18px;margin:0 0 4px}
+details{border-top:1px solid var(--rule);padding:12px 0}
 details:last-child{border-bottom:1px solid var(--rule)}
-summary{cursor:pointer;font-weight:600;min-height:28px}
-summary::marker{color:var(--mag)}
-details p{margin:8px 0 0;color:var(--soft)}
-.note,.warn{border-radius:8px;padding:12px 16px;max-width:none}
-.note{background:var(--land);color:var(--soft);font-size:15px}
-.warn{background:color-mix(in srgb,var(--mag) 12%,var(--bg));border-left:5px solid var(--mag)}
+summary{cursor:pointer;font-weight:500;min-height:28px;list-style:none;padding-left:32px;position:relative}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"?";position:absolute;left:0;top:4px;width:22px;height:22px;border-radius:50%;border:2px solid var(--violet);color:var(--violet);font:700 12px/18px "IBM Plex Mono",monospace;text-align:center}
+details[open] summary::before{content:"−";background:var(--violet);color:var(--card)}
+details p{margin:8px 0 0 32px;color:var(--soft)}
+.note,.warn{border-radius:10px;padding:14px 18px;max-width:none}
+.note{background:var(--tint);color:var(--soft);font-size:15px}
+.warn{border:2px solid var(--red);color:var(--ink);background:color-mix(in srgb,var(--red) 7%,var(--paper))}
 ol.flow{counter-reset:f;list-style:none;padding:0}
-ol.flow li{counter-increment:f;position:relative;padding:6px 0 6px 44px}
-ol.flow li::before{content:counter(f);position:absolute;left:0;top:6px;width:30px;height:30px;border-radius:50%;background:var(--mag);color:#fff;font-weight:800;display:grid;place-items:center;font-size:15px;line-height:1}
-footer{color:var(--soft);font-size:14px}
-@media(max-width:680px){.fig{height:600px}.two{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){table{font-size:13.5px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--soft);font-weight:600;font-size:13px}.code pre{font-size:13px;padding:14px}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.ship{display:none}}
+ol.flow li{counter-increment:f;position:relative;padding:8px 0 8px 48px;max-width:40em}
+ol.flow li::before{content:counter(f);position:absolute;left:0;top:7px;width:32px;height:32px;border-radius:50%;border:2px solid var(--red);color:var(--red);font:600 15px/1 "IBM Plex Mono",monospace;display:grid;place-items:center;background:var(--paper)}
+ol.flow li:not(:last-child)::after{content:"";position:absolute;left:17px;top:42px;bottom:-6px;border-left:2px dotted var(--red);opacity:.5}
+footer{color:var(--soft);font-size:15px;border-top:1px solid var(--rule)}
+@media(max-width:600px){body{font-size:16px}.two{grid-template-columns:minmax(0,1fr)}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--soft);font-size:13px}.code pre{font-size:13px;padding:16px}.lab{padding:18px 18px 16px 24px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
-<header class="band">
-  <div class="wrap">
-    <h1>前端安全入门：从同源策略到 postMessage</h1>
-    <p class="lede">先补够用的 HTML、JavaScript 和 HTTP，再沿着同源策略这条边界，逐个看清 XSS、CSRF、CSP、iframe 和 postMessage。每章先讲原理，再在你自己电脑上的两个“网站”之间亲手打一遍、修一遍。</p>
-    <ul class="facts">
-      <li><b>8</b>章讲解</li>
-      <li><b>19</b>个本地练习</li>
-      <li><b>0</b>个需要安装的依赖，只要 Node.js</li>
-    </ul>
-    <div class="fig" id="mapfig" role="img" aria-label="地图：左边是正规网站 localhost:8000，右边是攻击者网站 127.0.0.1:9000，中间是同源策略边界。XSS、CSRF、点击劫持、postMessage 四条攻击路线从攻击者一侧越过边界，在正规网站岸边分别被 CSP 与转义、SameSite 与 Token、frame-ancestors、origin 校验挡住。"><svg id="map"></svg></div>
-    <div class="legend"><span>攻击路线</span><span class="d">对应的防御</span></div>
+<header>
+  <div class="doc" id="doc">
+    <svg id="guil" aria-hidden="true"></svg>
+    <div class="doc-top"><b>浏览器通行证</b><span>前端安全入门教程，共 8 章 19 个练习</span></div>
+    <div class="doc-body">
+      <div>
+        <h1><span class="nb">前端安全入门：</span><span class="nb">从同源策略到</span> postMessage</h1>
+        <p class="lede">在浏览器眼里，每个网页都带着一本“护照”，上面写着它的源。几乎所有安全规则，都是在核对这本护照。先补够用的 HTML、JavaScript 和 HTTP，再逐个看清 XSS、CSRF、CSP、iframe 和 postMessage，每章都在你自己的电脑上亲手攻一遍、修一遍。</p>
+        <ul class="facts">
+          <li><b>8</b>章讲解</li>
+          <li><b>19</b>个本地练习</li>
+          <li><b>1</b>条命令启动</li>
+        </ul>
+      </div>
+      <div class="fields">
+        <p class="eq">源 = 协议 + 主机 + 端口</p>
+        <div class="field"><span>协议</span><code>http:</code></div>
+        <div class="field"><span>主机</span><code>localhost</code></div>
+        <div class="field"><span>端口</span><code>8000</code></div>
+        <div class="stamps">
+          <span class="st ok">同源<small>端口相同</small></span>
+          <span class="st no">跨源<small>端口不同</small></span>
+        </div>
+      </div>
+    </div>
+    <p class="mrz" aria-hidden="true">P&lt;ORIGIN&lt;&lt;HTTP&lt;LOCALHOST&lt;8000&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;
+XSS&lt;CSRF&lt;CSP&lt;IFRAME&lt;POSTMESSAGE&lt;&lt;SOP&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;</p>
   </div>
 </header>
-<nav class="toc" aria-label="章节"><div class="row" id="toc"><a href="#ch0">准备</a><a href="#ch1">基础</a><a href="#ch2">同源与 Cookie</a><a href="#ch3">XSS</a><a href="#ch4">CSRF</a><a href="#ch5">CSP</a><a href="#ch6">iframe</a><a href="#ch7">postMessage</a><a href="#ch8">速查表</a></div></nav>
+<nav class="toc" aria-label="章节"><div class="row" id="toc"><a href="#ch0"><i>0</i>准备</a><a href="#ch1"><i>1</i>基础</a><a href="#ch2"><i>2</i>同源与 Cookie</a><a href="#ch3"><i>3</i>XSS</a><a href="#ch4"><i>4</i>CSRF</a><a href="#ch5"><i>5</i>CSP</a><a href="#ch6"><i>6</i>iframe</a><a href="#ch7"><i>7</i>postMessage</a><a href="#ch8"><i>8</i>速查表</a></div></nav>
 <main>
-<section class="band ch" id="ch0"><div class="wrap"><h2>第 0 章 准备工作：一台电脑上的两个网站</h2>
+<section class="band ch" id="ch0"><div class="wrap"><div class="chhead"><span class="seal" aria-label="第 0 章">0</span><h2>准备工作：一台电脑上的两个网站</h2></div>
 <p>整套练习用一个很小的 Node.js 服务器，在你电脑上同时开两个“网站”：</p>
 <div class="two">
   <div class="site-card legit"><b>正规网站</b><code>http://localhost:8000</code><span>银行、留言板、设置页……页面顶部是蓝色条。</span></div>
@@ -144,7 +187,7 @@ node server.js
 <tr><td>Application（应用）</td><td>看 Cookie、localStorage</td><td>看 HttpOnly、SameSite 这些 Cookie 属性</td></tr>
 </tbody></table>
 <p class="note">所有练习只在你自己的电脑上运行。书里的攻击手法只能用在自己的环境或者获得授权的测试中。</p>
-</div></section><section class="band ch" id="ch1"><div class="wrap"><h2>第 1 章 前端基础：读懂页面、脚本和请求</h2>
+</div></section><section class="band ch" id="ch1"><div class="wrap"><div class="chhead"><span class="seal" aria-label="第 1 章">1</span><h2>前端基础：读懂页面、脚本和请求</h2></div>
 <p>安全问题几乎都出在“数据被当成了代码”或者“请求被冒名发出”这两件事上。要看懂它们，先要知道浏览器怎么把 HTML 变成页面、JS 怎么改页面、浏览器怎么跟服务器说话。这一章只讲后面用得到的部分。</p>
 
 <h3>1.1 HTML 和 DOM：页面是一棵树</h3>
@@ -207,7 +250,7 @@ Location: /04-csrf/bank.html</code></pre></div>
 const data = await response.json();                      // 把响应体解析成对象</code></pre></div>
 <aside class="lab"><h4>动手练习：DOM 与请求</h4><p class="files"><code>site/01-basics/dom.html</code> · <code>site/01-basics/http.html</code></p><ol><li>在 dom.html 里分别用 textContent 和 innerHTML 显示 <code>&lt;b&gt;加粗&lt;/b&gt;</code>，再试 <code>&lt;img src=x onerror="..."&gt;</code>，看页面是不是变成粉色。</li><li>在 Elements 面板里找到 <code>#out</code>，对比两种方式在 DOM 树里留下了什么。</li><li>在 http.html 里分别用 GET、POST、fetch 提交，在 Network 面板里看请求的网址、Headers 和 Payload。</li></ol></aside>
 <div class="quiz"><h4>自测</h4><details><summary>为什么 <code>box.textContent = 用户输入</code> 是安全的，而 <code>box.innerHTML = 用户输入</code> 不安全？</summary><p>textContent 只会创建文本节点，&lt; 和 &gt; 只是普通字符；innerHTML 会让浏览器解析 HTML，用户输入里的标签和事件处理器（如 onerror）会变成真正的元素和代码。</p></details><details><summary>转账这种“修改数据”的操作，应该用 GET 还是 POST？</summary><p>POST。GET 应该只用来读取。用 GET 改数据，攻击者只要让你加载一张 &lt;img src="转账网址"&gt; 就能触发操作，第 4 章会看到。</p></details></div>
-</div></section><section class="band ch" id="ch2"><div class="wrap"><h2>第 2 章 浏览器安全的地基：同源策略和 Cookie</h2>
+</div></section><section class="band ch" id="ch2"><div class="wrap"><div class="chhead"><span class="seal" aria-label="第 2 章">2</span><h2>浏览器安全的地基：同源策略和 Cookie</h2></div>
 <p>浏览器里同时开着你的网银和一个陌生网站。是什么阻止那个网站读你的余额？答案是<b>同源策略</b>。它是后面所有攻击和防御的参照物：每种攻击都是在找它管不到的地方。</p>
 
 <h3>2.1 什么是“源”（Origin）</h3>
@@ -258,7 +301,7 @@ Access-Control-Allow-Credentials: true               ← 允许带 Cookie 的请
 <p>CORS 是<b>放宽</b>限制的机制，不是防护机制。最常见的错误是服务器把请求里的 Origin 原样写进 <code>Access-Control-Allow-Origin</code>，同时允许带凭证。那等于对全世界说“谁都可以用用户的身份读我的数据”。对于会改数据、或者带自定义头、JSON 格式的请求，浏览器还会先发一个 OPTIONS“预检”请求问服务器同不同意。</p>
 <aside class="lab"><h4>动手练习：亲眼看同源策略</h4><p class="files"><code>site/02-sop/cookies.html</code> · <code>site/02-sop/same-origin.html</code> · <code>evil/02-sop/attacker.html</code></p><ol><li>cookies.html：让服务器设置两个 Cookie，用 JS 读，再让服务器报告它收到了什么。HttpOnly 的那个 JS 看不到，服务器却收到了。</li><li>same-origin.html：同源读取 <code>/api/secret</code>，成功。</li><li>attacker.html（在 9000 端口）：同样的 fetch 失败了，但终端里显示服务器<b>收到了请求</b>。再试有 CORS 头的接口和读取 iframe 的 DOM。</li></ol></aside>
 <div class="quiz"><h4>自测</h4><details><summary><code>https://shop.example.com</code> 和 <code>https://api.example.com</code> 同源吗？同站吗？</summary><p>不同源（主机名不同），但同站（注册域名都是 example.com，协议相同）。</p></details><details><summary>攻击者页面 fetch 你的银行接口会失败，那银行服务器是不是没收到这个请求？</summary><p>收到了，并且已经处理了。同源策略拦的是“读取响应”，不是“发出请求”。如果这个请求会转账，钱已经转走了，这正是 CSRF。</p></details><details><summary>网站已经给登录 Cookie 加了 HttpOnly，还需要防 XSS 吗？</summary><p>需要。HttpOnly 只让 XSS 偷不走 Cookie，但攻击脚本仍然运行在你的网站里，可以直接用你的身份调用接口、读取页面内容、伪造表单。</p></details></div>
-</div></section><section class="band ch" id="ch3"><div class="wrap"><h2>第 3 章 XSS：让别人的脚本在你的网站里运行</h2>
+</div></section><section class="band ch" id="ch3"><div class="wrap"><div class="chhead"><span class="seal" aria-label="第 3 章">3</span><h2>XSS：让别人的脚本在你的网站里运行</h2></div>
 <p>XSS（跨站脚本）是指攻击者想办法让<b>自己的 JS 代码在受害网站的页面里运行</b>。代码一旦跑在 <code>localhost:8000</code> 的页面里，它就拥有这个源的全部权限，同源策略完全帮不上忙：它能读页面上的任何内容，能用你的登录身份调接口，能偷没加 HttpOnly 的 Cookie，还能把页面改成假的登录框。</p>
 
 <h3>3.1 三种 XSS</h3>
@@ -326,7 +369,7 @@ const url = new URL(next, location.origin);
 if (url.origin === location.origin) location.href = url.href;</code></pre></div>
 <aside class="lab"><h4>动手练习：三种 XSS 各打一遍，再修好</h4><p class="files"><code>site/03-xss/index.html</code> · <code>board-vuln.html / board-safe.html</code> · <code>dom-vuln.html / dom-safe.html</code> · <code>evil/03-xss/lure.html</code></p><ol><li>反射型：在 <code>/xss/search</code> 搜索 <code>&lt;script&gt;alert('XSS')&lt;/script&gt;</code>，再在 <code>/xss/search-safe</code> 搜同样的内容，在 Elements 里对比。</li><li>存储型：在有漏洞留言板发一条偷 Cookie 的留言，去 <code>127.0.0.1:9000</code> 收集器看收到了 <code>demo_token</code>，但没有 HttpOnly 的那个。</li><li>DOM 型：把 <code>dom-vuln.html#</code> 后面换成 payload；再试 <code>?next=javascript:alert(1)</code>。看 Network：# 后面的内容根本没发给服务器。</li><li>对照修复版的源代码，找出每个修复只改了哪一两行。</li></ol></aside>
 <div class="quiz"><h4>自测</h4><details><summary>后端把所有输入里的 &lt;script&gt; 都删掉了，还会有 XSS 吗？</summary><p>会。&lt;img onerror&gt;、&lt;svg onload&gt;、javascript: 链接都不需要 script 标签，还有大小写、嵌套等各种绕过。正确做法是在输出时按上下文转义，或用 textContent。</p></details><details><summary>DOM 型 XSS 为什么服务器端的转义防不住？</summary><p>因为恶意数据可能根本不经过服务器（比如 # 后面的部分从不发送），是前端 JS 自己把它写进了 innerHTML。修复必须在前端代码里做。</p></details><details><summary>用 React 写的网站就不会有 XSS 了吗？</summary><p>默认渲染方式会自动转义，但 dangerouslySetInnerHTML、把用户输入放进 href（javascript:）、直接操作 DOM、服务端模板拼接等地方仍会出现 XSS。</p></details></div>
-</div></section><section class="band ch" id="ch4"><div class="wrap"><h2>第 4 章 CSRF：借你的 Cookie，替你发请求</h2>
+</div></section><section class="band ch" id="ch4"><div class="wrap"><div class="chhead"><span class="seal" aria-label="第 4 章">4</span><h2>CSRF：借你的 Cookie，替你发请求</h2></div>
 <p>CSRF（跨站请求伪造）不需要在你的网站里运行任何代码。攻击者只需要让你的浏览器<b>向你的网站发一个请求</b>。浏览器会自动带上你的登录 Cookie，服务器分不清这个请求是你自己点的，还是别的网站替你发的。</p>
 
 <h3>4.1 攻击是怎么发生的</h3>
@@ -362,7 +405,7 @@ if (body.csrf !== session.csrf)  return reject('CSRF Token 不对');</code></pre
 <p>还要记住：<b>XSS 能绕过所有 CSRF 防御</b>。攻击代码运行在你的网站里，它可以先读页面上的 token 再发请求，Origin 也是你的。所以防 XSS 永远排第一。</p>
 <aside class="lab"><h4>动手练习：偷偷转走 5000 元，再把门关上</h4><p class="files"><code>site/04-csrf/bank.html</code> · <code>site/04-csrf/bank-safe.html</code> · <code>evil/04-csrf/evil.html</code></p><ol><li>在有漏洞的银行登录（Cookie 是 <code>SameSite=None</code>），去攻击者的“领红包”页面点按钮。回来看余额和流水，Origin 列显示 <code>127.0.0.1:9000</code>。</li><li>在安全版银行登录，正常转账，在 Network 里看到隐藏的 <code>csrf</code> 字段。</li><li>回到领红包页面攻击安全版，被拒绝。看拒绝原因和终端日志，想想是哪一道防线拦下的。</li></ol></aside>
 <div class="quiz"><h4>自测</h4><details><summary>攻击者能不能先用 fetch 读银行页面，拿到 CSRF Token 再提交？</summary><p>不能。跨源 fetch 读不到响应内容（同源策略），所以 token 是安全的。除非银行有 XSS，或者错误地配置了 CORS。</p></details><details><summary>SameSite=Lax 的 Cookie，在“从外站点链接跳到银行首页”时会带上吗？跨站提交 POST 表单时呢？</summary><p>点链接跳转是顶层 GET 导航，会带；跨站 POST 表单不会带。这就是 Lax 既不影响正常使用、又能挡住大部分 CSRF 的原因。</p></details><details><summary>接口只接收 JSON（Content-Type: application/json），是不是就不怕 CSRF？</summary><p>不完全是。跨站发 JSON 类型的 fetch 会触发预检，服务器不同意就发不出去，这确实挡住了很多情况；但如果服务器也接受表单格式，或者错误放开了 CORS，就又能攻击了。还是应该加 token 或校验 Origin。</p></details></div>
-</div></section><section class="band ch" id="ch5"><div class="wrap"><h2>第 5 章 CSP：就算被注入了，也不让它执行</h2>
+</div></section><section class="band ch" id="ch5"><div class="wrap"><div class="chhead"><span class="seal" aria-label="第 5 章">5</span><h2>CSP：就算被注入了，也不让它执行</h2></div>
 <p>CSP（内容安全策略）是服务器通过响应头告诉浏览器的一张“白名单”：这个页面只允许从哪里加载脚本、样式、图片，能不能执行内联代码。即使网站有 XSS 漏洞，注入的代码也可能因为不在白名单里而被浏览器拒绝执行。它是<b>第二道防线</b>，不能代替第 3 章的修复。</p>
 
 <h3>5.1 写法</h3>
@@ -401,7 +444,7 @@ if (body.csrf !== session.csrf)  return reject('CSRF Token 不对');</code></pre
 </ul>
 <aside class="lab"><h4>动手练习：给有漏洞的留言板穿上护甲</h4><p class="files"><code>site/05-csp/board-csp.html</code> · <code>site/05-csp/nonce.html</code> · <code>site/05-csp/playground.html</code></p><ol><li>board-csp.html 的渲染代码仍然用 innerHTML，但响应头有 CSP。发一条 <code>&lt;img src=x onerror="alert('XSS')"&gt;</code>，没有弹窗，Console 里有 CSP 报错。</li><li>nonce.html：刷新几次，查看源代码，nonce 每次都变。三个脚本只有带 nonce 的那个执行了。</li><li>playground.html：依次点预设策略，看 7 项测试哪些被拦截。重点对比 <code>script-src 'self'</code> 和加了 <code>'unsafe-inline'</code> 之后的差别。</li></ol></aside>
 <div class="quiz"><h4>自测</h4><details><summary>CSP 拦住了 onerror 里的脚本，那恶意的 &lt;img&gt; 标签还在页面里吗？</summary><p>还在。CSP 只阻止脚本执行，注入本身仍然发生了，比如攻击者仍能插入假的链接或文字。所以漏洞本身还要修。</p></details><details><summary>为什么 <code>default-src 'self'</code> 会让练习 5-3 的“跨站图片”和“fetch 到其他站”也被拦？</summary><p>因为 img-src 和 connect-src 没有单独写，会回落到 default-src，而它只允许本源。</p></details></div>
-</div></section><section class="band ch" id="ch6"><div class="wrap"><h2>第 6 章 iframe：防止被别人嵌套，也安全地嵌别人</h2>
+</div></section><section class="band ch" id="ch6"><div class="wrap"><div class="chhead"><span class="seal" aria-label="第 6 章">6</span><h2>iframe：防止被别人嵌套，也安全地嵌别人</h2></div>
 <p><code>&lt;iframe&gt;</code> 能把一个网页嵌进另一个网页。第 2 章说过，嵌入是跨源允许的，只是父页面和 iframe 之间不能互相读 DOM。这带来两个方向的问题：<b>别人嵌入你</b>（点击劫持），以及<b>你嵌入别人</b>（不可信内容）。</p>
 
 <h3>6.1 点击劫持</h3>
@@ -434,7 +477,7 @@ X-Frame-Options: SAMEORIGIN</code></pre></div>
 <p class="warn"><b>危险组合</b>：<code>allow-scripts</code> + <code>allow-same-origin</code>，并且嵌入的是<b>同源</b>页面。这时 iframe 里的脚本和父页面同源，可以直接访问父页面，甚至删掉自己的 sandbox 属性，沙箱形同虚设。所以不可信内容应该放在<b>单独的域名</b>上（很多网站用专门的 usercontent 域名），或者不给 allow-same-origin。</p>
 <aside class="lab"><h4>动手练习：劫持一次点击，再玩坏一个沙箱</h4><p class="files"><code>evil/06-iframe/clickjack.html</code> · <code>site/06-iframe/settings(-safe).html</code> · <code>site/06-iframe/sandbox.html</code></p><ol><li>在 clickjack.html 点“点我领奖”，然后把透明度拉到 0.5，看清你实际点了什么。</li><li>把目标切到防护版，iframe 无法显示，Console 里有 frame-ancestors 的报错。</li><li>sandbox.html：从“全不勾”开始，逐个打开 allow-* 选项，点 iframe 里的按钮看效果。</li><li>选“同源”并勾选 allow-scripts + allow-same-origin，点“逃逸”。再换成“跨源”重试，对比结果。</li></ol></aside>
 <div class="quiz"><h4>自测</h4><details><summary>防点击劫持的响应头应该加在攻击者页面上，还是被嵌入的页面上？</summary><p>被嵌入的页面（你自己的网站）。是被嵌入方告诉浏览器“不准把我放进别人的 iframe”。</p></details><details><summary>sandbox="allow-scripts" 的 iframe 里，为什么 document.cookie 会报错？</summary><p>因为没有 allow-same-origin 时，iframe 被当成一个独特的 null 源，它没有任何 Cookie 和存储可以访问。</p></details></div>
-</div></section><section class="band ch" id="ch7"><div class="wrap"><h2>第 7 章 postMessage：跨窗口传消息时，先问清是谁</h2>
+</div></section><section class="band ch" id="ch7"><div class="wrap"><div class="chhead"><span class="seal" aria-label="第 7 章">7</span><h2>postMessage：跨窗口传消息时，先问清是谁</h2></div>
 <p>同源策略禁止不同源的窗口互相读写，但有时确实需要通信：主页面和嵌入的支付组件、登录弹窗和打开它的页面。<code>postMessage</code> 就是浏览器提供的<b>合法跨源通道</b>。通道本身是安全的，漏洞几乎都出在使用方式上。</p>
 
 <h3>7.1 基本用法</h3>
@@ -475,7 +518,7 @@ window.opener.postMessage({ token }, 'http://localhost:8000');  // 指定目标�
 </ul>
 <aside class="lab"><h4>动手练习：伪造一条消息，截获一个 token</h4><p class="files"><code>site/07-postmessage/home.html</code> · <code>evil/07-postmessage/evil.html</code> · <code>site/07-postmessage/app.html</code> · <code>evil/07-postmessage/steal.html</code></p><ol><li>home.html：看正常的父页面怎样给通知组件发消息。</li><li>evil.html：攻击者嵌入同一个组件，发一条带 onerror 的消息。弹窗里显示的域名是 <code>localhost</code>，代码跑在了正规网站里。再攻击修复版，消息被丢弃。</li><li>app.html：正常打开登录弹窗，token 传回主页面。</li><li>steal.html：攻击者自己打开有漏洞的弹窗，收到了 token；换成修复版，什么也收不到。</li></ol></aside>
 <div class="quiz"><h4>自测</h4><details><summary>攻击者能不能伪造 event.origin？</summary><p>不能。它由浏览器根据发送方页面的真实源填写，页面里的 JS 改不了。所以它是可靠的检查依据，前提是比较方式正确。</p></details><details><summary>发送的内容不敏感（比如“调整 iframe 高度”），用 '*' 可以吗？</summary><p>发送方可以，因为内容不敏感，被谁收到都无所谓。但接收方仍然要检查来源和格式，否则攻击者可以发假的高度值或者其他指令。</p></details></div>
-</div></section><section class="band ch" id="ch8"><div class="wrap"><h2>第 8 章 总结：一张速查表</h2>
+</div></section><section class="band ch" id="ch8"><div class="wrap"><div class="chhead"><span class="seal" aria-label="第 8 章">8</span><h2>总结：一张速查表</h2></div>
 <p>六类问题都可以归结到第 2 章那句话：<b>同源策略拦读取，不拦发送和嵌入</b>。XSS 让攻击者直接进到源里面；CSRF 利用“能发送”；点击劫持利用“能嵌入”；postMessage 是开给跨源通信的门，要自己守好。</p>
 <table class="stack cheat">
 <thead><tr><th>问题</th><th>一句话原理</th><th>主要防御</th><th>相关头 / API</th></tr></thead>
@@ -500,11 +543,10 @@ window.opener.postMessage({ token }, 'http://localhost:8000');  // 指定目标�
 </div></section>
 </main>
 <footer class="band"><div class="wrap">
-  <p>练习文件：<code>frontend-security-labs.zip</code>，解压后运行 <code>node server.js</code>。所有攻击示例只用于你自己电脑上的学习环境。</p>
+  <p>练习代码在 GitHub：<a href="https://github.com/roygoingrich/frontend-security-labs">roygoingrich/frontend-security-labs</a>，下载后运行 <code>node server.js</code>。所有攻击示例只用于你自己电脑上的学习环境。</p>
 </div></footer>
 <script>
 {
-  // 代码块的复制按钮
   for (const box of document.querySelectorAll('.code')) {
     const b = document.createElement('button');
     b.className = 'copy'; b.type = 'button'; b.textContent = '复制';
@@ -516,80 +558,47 @@ window.opener.postMessage({ token }, 'http://localhost:8000');  // 指定目标�
     box.appendChild(b);
   }
 
-  // 当前章节高亮
   const links = [...document.querySelectorAll('#toc a')];
   const io = new IntersectionObserver((es) => {
-    for (const e of es) if (e.isIntersecting) {
+    for (const e of es) if (e.isIntersecting)
       links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id));
-    }
   }, { rootMargin: '-40% 0px -55% 0px' });
   document.querySelectorAll('section.ch').forEach(s => io.observe(s));
 
-  // 地图
-  const s = document.getElementById('map');
-  const routes = [
-    { name: 'XSS', ch: '第 3 章', def: 'CSP 与转义' },
-    { name: 'CSRF', ch: '第 4 章', def: 'SameSite 与 Token' },
-    { name: '点击劫持', ch: '第 6 章', def: 'frame-ancestors' },
-    { name: 'postMessage', ch: '第 7 章', def: '校验 origin' },
-  ];
-  const ell = (cx, cy, rx, ry, f, extra) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${f}" ${extra || ''}/>`;
-  function island(cx, cy, rx, ry, fill, edge) {
-    let out = '';
-    for (const k of [1.5, 1.34, 1.18]) out += ell(cx, cy, rx * k, ry * k, 'none', `stroke="var(--brown)" stroke-opacity="${0.5 - (k - 1)}" stroke-width="1.2"`);
-    out += ell(cx + 6, cy + 8, rx, ry, 'rgba(19,36,46,.18)');
-    out += ell(cx, cy, rx, ry, fill, `stroke="${edge}" stroke-width="3"`);
-    out += ell(cx - rx * 0.12, cy - ry * 0.16, rx * 0.72, ry * 0.6, 'rgba(255,255,255,.22)');
-    return out;
+  // 防伪花纹：波浪底纹 + 由内摆线叠成的玫瑰花饰
+  const svg = document.getElementById('guil');
+  const doc = document.getElementById('doc');
+  function rose(cx, cy, R, r, d, n) {
+    let p = '';
+    const steps = 900;
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps * Math.PI * 2 * n;
+      const x = cx + (R - r) * Math.cos(t) + d * Math.cos((R - r) / r * t);
+      const y = cy + (R - r) * Math.sin(t) - d * Math.sin((R - r) / r * t);
+      p += (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1);
+    }
+    return p;
   }
   function draw() {
-    const W = s.clientWidth;
-    const narrow = W < 640;
-    const H = s.clientHeight;
-    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let g = '<defs><pattern id="waves" width="28" height="14" patternUnits="userSpaceOnUse"><path d="M0 10 q7 -6 14 0 t14 0" fill="none" stroke="var(--ink)" stroke-opacity=".08"/></pattern></defs>';
-    g += `<rect width="${W}" height="${H}" fill="url(#waves)"/>`;
-    if (!narrow) {
-      const L = { cx: W * 0.2, cy: H * 0.55, rx: W * 0.17, ry: H * 0.34 };
-      const R = { cx: W * 0.85, cy: H * 0.55, rx: W * 0.12, ry: H * 0.27 };
-      const bx = W * 0.56;
-      g += island(L.cx, L.cy, L.rx, L.ry, '#1d4ed8', '#163fae') + island(R.cx, R.cy, R.rx, R.ry, '#b91c1c', '#8f1515');
-      g += `<line x1="${bx}" y1="48" x2="${bx}" y2="${H - 12}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="2 7" stroke-linecap="round"/>`;
-      g += `<text x="${bx}" y="32" text-anchor="middle">同源策略边界：能发送、能嵌入，不能读取</text>`;
-      g += `<text x="${L.cx}" y="${L.cy - L.ry * 0.72}" text-anchor="middle" style="fill:#fff;stroke:#163fae">正规网站 localhost:8000</text>`;
-      g += `<text x="${R.cx}" y="${R.cy - R.ry * 0.55}" text-anchor="middle" style="fill:#fff;stroke:#8f1515">攻击者 127.0.0.1:9000</text>`;
-      routes.forEach((r, i) => {
-        const y = H * (0.42 + 0.14 * i);
-        const x1 = R.cx - R.rx * 0.55, x2 = L.cx + L.rx * 0.62;
-        const d = `M${x1} ${y} C ${W * 0.66} ${y - 34}, ${W * 0.46} ${y - 34}, ${x2} ${y}`;
-        g += `<path id="r${i}" d="${d}" fill="none" stroke="var(--mag)" stroke-width="3" stroke-dasharray="9 7"/>`;
-        g += `<rect x="${x2 - 9}" y="${y - 9}" width="18" height="18" rx="3" fill="var(--brown)" stroke="#fff" stroke-width="2"/>`;
-        g += `<text x="${x2 - 16}" y="${y + 5}" text-anchor="end" style="fill:#fff;stroke:#163fae">${r.def}</text>`;
-        g += `<text x="${W * 0.47}" y="${y - 30}" text-anchor="middle">${r.name} <tspan style="font-weight:400">${r.ch}</tspan></text>`;
-        if (!reduce) g += `<circle class="ship" r="6" fill="var(--mag)" stroke="#fff" stroke-width="2"><animateMotion dur="${5 + i}s" repeatCount="indefinite" begin="${i * 0.8}s"><mpath href="#r${i}"/></animateMotion></circle>`;
-      });
-    } else {
-      const L = { cx: W / 2, cy: H * 0.2, rx: W * 0.42, ry: H * 0.14 };
-      const R = { cx: W / 2, cy: H * 0.86, rx: W * 0.34, ry: H * 0.09 };
-      const by = H * 0.5;
-      g += island(L.cx, L.cy, L.rx, L.ry, '#1d4ed8', '#163fae') + island(R.cx, R.cy, R.rx, R.ry, '#b91c1c', '#8f1515');
-      g += `<line x1="10" y1="${by}" x2="${W - 10}" y2="${by}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="2 7" stroke-linecap="round"/>`;
-      g += `<text x="${L.cx}" y="${L.cy + 5}" text-anchor="middle" style="fill:#fff;stroke:#163fae">正规网站 localhost:8000</text>`;
-      g += `<text x="${R.cx}" y="${R.cy + 5}" text-anchor="middle" style="fill:#fff;stroke:#8f1515">攻击者 127.0.0.1:9000</text>`;
-      routes.forEach((r, i) => {
-        const x = W * (0.14 + 0.24 * i);
-        const y1 = R.cy - R.ry * 0.9 - 6, y2 = L.cy + L.ry + 14;
-        g += `<path id="r${i}" d="M${x} ${y1} C ${x + 18} ${H * 0.6}, ${x - 18} ${H * 0.42}, ${x} ${y2}" fill="none" stroke="var(--mag)" stroke-width="3" stroke-dasharray="9 7"/>`;
-        g += `<rect x="${x - 8}" y="${y2 - 8}" width="16" height="16" rx="3" fill="var(--brown)" stroke="#fff" stroke-width="2"/>`;
-        g += `<text x="${x}" y="${H * 0.62 + (i % 2) * 34}" text-anchor="middle">${r.name}</text>`;
-        if (!reduce) g += `<circle class="ship" r="5" fill="var(--mag)" stroke="#fff" stroke-width="2"><animateMotion dur="${5 + i}s" repeatCount="indefinite" begin="${i * 0.8}s"><mpath href="#r${i}"/></animateMotion></circle>`;
-      });
-      g += `<text x="12" y="${by - 10}">同源策略边界</text>`;
+    const W = doc.clientWidth, H = doc.clientHeight;
+    let g = '';
+    for (let k = 0; k < 14; k++) {
+      const y0 = H * 0.08 + k * H * 0.065, a = 6 + (k % 3) * 3, f = 0.012 + (k % 4) * 0.002;
+      let p = '';
+      for (let x = 0; x <= W; x += 8) p += (x ? 'L' : 'M') + x + ' ' + (y0 + Math.sin(x * f + k) * a).toFixed(1);
+      g += `<path d="${p}" fill="none" stroke="var(--teal)" stroke-opacity=".09" stroke-width="1"/>`;
     }
-    s.innerHTML = g;
+    const narrow = W < 760;
+    const R = narrow ? Math.min(W * 0.42, 170) : Math.min(H * 0.42, 210);
+    const cx = narrow ? W * 0.82 : W * 0.86, cy = narrow ? H * 0.2 : H * 0.42;
+    for (let j = 0; j < 4; j++) {
+      g += `<path d="${rose(cx, cy, R * (1 - j * 0.07), R * 0.21, R * (0.5 - j * 0.06), 3)}" fill="none" stroke="${j % 2 ? 'var(--violet)' : 'var(--teal)'}" stroke-opacity="${narrow ? .1 : .16}" stroke-width=".8"/>`;
+    }
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    svg.innerHTML = g;
   }
   const ro = new ResizeObserver(draw);
-  ro.observe(s);
+  ro.observe(doc);
 }
 </script>
 </body>

@@ -1,33 +1,71 @@
-/* 所有练习页面共用的样式。蓝色条 = 正规网站，红色条 = 攻击者网站 */
+/* 所有练习页面共用的样式，和教程页面是同一套“护照”配色。
+   青绿色条 = 正规网站，红色斜纹条 = 攻击者网站。
+   注意：不加载任何外部字体，这样第 5 章的 CSP 实验不会出现无关的拦截报告。 */
+:root {
+  --paper: #eef3ee; --card: #f8fbf6; --tint: #dfeae3; --rule: #c8d6cd;
+  --ink: #17262f; --soft: #4f6168; --teal: #2b7a6f; --violet: #5b3e99; --red: #c42b2b;
+  --code: #0e1d24; --codeink: #dce8e3;
+  --serif: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
 * { box-sizing: border-box; }
-body { margin: 0; font: 16px/1.6 -apple-system, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif; color: #1b1f24; background: #fff; }
-body::before { display: block; padding: 6px 16px; font-size: 14px; color: #fff; font-weight: 600; }
-body.site::before { content: "正规网站  localhost:8000"; background: #1d4ed8; }
-body.evil::before { content: "攻击者网站  127.0.0.1:9000（假装你不小心点进来了）"; background: #b91c1c; }
-body.evil { background: #fff7f7; }
-main { max-width: 860px; margin: 0 auto; padding: 16px 20px 48px; }
-h1 { font-size: 26px; line-height: 1.25; margin: 12px 0; }
-h2 { font-size: 20px; margin: 28px 0 8px; }
-a { color: #1d4ed8; }
-code, pre { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 14px; background: #f1f3f5; border-radius: 4px; }
-code { padding: 1px 4px; }
-pre { padding: 10px 12px; overflow-x: auto; }
-.task { border: 1px solid #d0d7de; background: #f6f8fa; border-radius: 8px; padding: 12px 16px; margin: 12px 0; }
-.task h3 { margin: 0 0 6px; font-size: 16px; }
+body { margin: 0; font: 16px/1.6 "Noto Sans SC", -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; color: var(--ink); background: var(--paper); }
+
+/* 顶部身份条：告诉你现在在哪个“网站” */
+body::before { display: block; padding: 6px 16px; font-size: 14px; color: #fff; font-weight: 600; letter-spacing: .02em; }
+body.site::before { content: "正规网站  localhost:8000"; background: var(--teal); }
+body.evil::before { content: "攻击者网站  127.0.0.1:9000（假装你不小心点进来了）"; background: var(--red) repeating-linear-gradient(135deg, rgba(255,255,255,.12) 0 8px, transparent 8px 16px); }
+body.evil { background: #f7eeee; }
+
+main { max-width: 880px; margin: 0 auto; padding: 16px 20px 56px; }
+h1 { font-family: var(--serif); font-weight: 900; font-size: 28px; line-height: 1.25; margin: 14px 0 12px; }
+h2 { font-family: var(--serif); font-weight: 900; font-size: 20px; margin: 30px 0 8px; }
+h3 { font-size: 16px; }
+p, li { max-width: 46em; }
+a { color: var(--violet); text-underline-offset: 3px; }
+body.evil a { color: var(--red); }
+:focus-visible { outline: 3px solid var(--violet); outline-offset: 2px; }
+
+code, pre { font-family: var(--mono); font-size: 14px; }
+code { background: var(--tint); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+pre { background: var(--code); color: var(--codeink); padding: 12px 14px; border-radius: 8px; overflow-x: auto; white-space: pre-wrap; word-break: break-all; }
+pre code { background: none; padding: 0; color: inherit; }
+
+/* 任务说明卡：左边一条虚线，像实验记录本 */
+.task { position: relative; background: var(--card); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 18px 14px 24px; margin: 14px 0; overflow: hidden; }
+.task::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 5px; background: repeating-linear-gradient(180deg, var(--teal) 0 9px, transparent 9px 14px); }
+body.evil .task::before { background: repeating-linear-gradient(180deg, var(--red) 0 9px, transparent 9px 14px); }
+.task h3 { margin: 0 0 6px; font-family: var(--serif); font-weight: 900; color: var(--teal); }
+body.evil .task h3 { color: var(--red); }
 .task ol, .task ul { margin: 4px 0; padding-left: 22px; }
-.box { border: 1px dashed #8c959f; border-radius: 8px; padding: 12px; margin: 10px 0; min-height: 44px; background: #fff; }
-.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 8px 0; }
-input, textarea, select { font: inherit; padding: 6px 8px; border: 1px solid #8c959f; border-radius: 6px; }
+.task li + li { margin-top: 4px; }
+
+.box { border: 2px dashed var(--rule); border-radius: 10px; padding: 12px 14px; margin: 10px 0; min-height: 48px; background: var(--card); }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 10px 0; }
+
+input, textarea, select { font: inherit; font-size: 16px; padding: 7px 10px; border: 1px solid #9fb0a7; border-radius: 6px; background: #fff; color: var(--ink); }
+input:focus, textarea:focus, select:focus { border-color: var(--teal); outline: 2px solid color-mix(in srgb, var(--teal) 30%, transparent); }
 textarea { width: 100%; }
-button { font: inherit; padding: 6px 14px; border-radius: 6px; border: 1px solid #1d4ed8; background: #1d4ed8; color: #fff; cursor: pointer; }
-button.ghost { background: #fff; color: #1d4ed8; }
-body.evil button { background: #b91c1c; border-color: #b91c1c; }
-.ok { color: #047857; font-weight: 600; }
-.bad { color: #b91c1c; font-weight: 600; }
-.muted { color: #57606a; }
-.msg { border-bottom: 1px solid #eaeef2; padding: 8px 0; }
-.msg b { margin-right: 8px; }
-table { border-collapse: collapse; width: 100%; font-size: 14px; }
-th, td { border-bottom: 1px solid #eaeef2; padding: 6px 8px; text-align: left; }
+input[type=checkbox], input[type=radio] { accent-color: var(--teal); width: 18px; height: 18px; }
+input[type=range] { accent-color: var(--red); padding: 0; border: 0; background: none; }
+
+button { font: inherit; font-weight: 600; padding: 8px 16px; min-height: 40px; border-radius: 6px; border: 2px solid var(--teal); background: var(--teal); color: #fff; cursor: pointer; }
+button:hover { filter: brightness(1.08); }
+button:active { transform: translateY(1px); }
+button.ghost { background: transparent; color: var(--teal); }
+body.evil button { background: var(--red); border-color: var(--red); }
+
+.ok { color: #1f6f4a; font-weight: 700; }
+.bad { color: var(--red); font-weight: 700; }
+.muted { color: var(--soft); }
+
+.msg { border-bottom: 1px solid var(--rule); padding: 10px 0; }
+.msg b { margin-right: 10px; font-family: var(--serif); }
+
+table { border-collapse: collapse; width: 100%; font-size: 14px; background: var(--card); }
+th { text-align: left; color: var(--soft); border-bottom: 2px solid var(--ink); padding: 8px; }
+td { border-bottom: 1px solid var(--rule); padding: 8px; }
+
 .hidden { display: none; }
-iframe { border: 1px solid #8c959f; border-radius: 6px; background: #fff; }
+iframe { border: 2px solid var(--rule); border-radius: 8px; background: #fff; max-width: 100%; }
+img { max-width: 100%; }
